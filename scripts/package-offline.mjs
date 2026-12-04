@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { createMachine } from '../src/model/machine.ts';
+import { createSemvision, semvisionParts } from '../src/model/semvision.ts';
+import { parts as cg6300Parts } from '../src/model/parts.ts';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const dist = resolve(repository, 'dist');
@@ -24,7 +26,8 @@ const html=input
   .replace(cssTag,()=>`<style>${style}</style>`)
   .replace('</body>',()=>`<script type="module">${code.replace(/<\/script/gi,'<\\/script')}</script>\n</body>`);
 if (/<(?:script|link)\b[^>]*(?:src|href)=/i.test(html)) throw new Error('Standalone HTML still refers to another file.');
-await writeFile(resolve(out,'CG6300-OneView.html'),html);
+const viewerName='Equipment-3D-OneView.html';
+await writeFile(resolve(out,viewerName),html);
 
 // The model has no textures, so the exporter needs only the Blob-to-buffer FileReader operation.
 class BufferReader {
@@ -34,15 +37,31 @@ class BufferReader {
   }
 }
 globalThis.FileReader ??= BufferReader;
-const {root}=createMachine();
-root.userData = {equipmentId:'hitachi-cg6300', variantId:'public-i-reference', units:'m', up:'Y', front:'+Z', status:'Mixed / visualization only'};
-const glb = Buffer.from(await new GLTFExporter().parseAsync(root,{binary:true}));
-if (glb.toString('ascii',0,4)!=='glTF'||glb.readUInt32LE(8)!==glb.length) throw new Error('Invalid GLB header.');
-const chunk=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
-if (chunk.buffers.some((buffer)=>buffer.uri)||!chunk.nodes.some((node)=>node.extras?.componentId==='load-port-assembly')) {
-  throw new Error('GLB component mapping or asset packaging is incomplete.');
+const models = [
+  {name:'CG6300-visualization.glb', factory:createMachine, id:'cg6300', variant:'installed'},
+  {name:'CG6300-FOUP.glb', factory:createMachine, id:'cg6300', variant:'loaded'},
+  {name:'SEMVision-G6-G7.glb', factory:createSemvision, id:'semvision', variant:'two-port-family-reference'},
+];
+const exportedParts=new Map();
+for (const {name,factory,id,variant} of models) {
+  const machine=factory();
+  machine.setPresentation?.(variant);
+  const {root}=machine;
+  root.userData={...root.userData,equipmentId:id,variantId:variant,units:'m',up:'Y',front:'+Z',status:'Mixed / visualization only'};
+  const binary=Buffer.from(await new GLTFExporter().parseAsync(root,{binary:true}));
+  if(binary.toString('ascii',0,4)!=='glTF'||binary.readUInt32LE(8)!==binary.length) throw new Error(`Invalid GLB header in ${name}`);
+  const chunk=JSON.parse(binary.toString('utf8',20,20+binary.readUInt32LE(12)));
+  if(chunk.buffers.some(buffer=>buffer.uri)) throw new Error(`External dependency in ${name}`);
+  const mapped=exportedParts.get(id)??new Set();
+  for(const node of chunk.nodes)if(node.extras?.componentId)mapped.add(node.extras.componentId);
+  exportedParts.set(id,mapped);
+  await writeFile(resolve(out,name),binary);
+  console.log(`${name}: ${chunk.nodes.length} nodes`);
 }
-await writeFile(resolve(out,'CG6300-visualization.glb'),glb);
+for(const [id,parts] of [['cg6300',cg6300Parts],['semvision',semvisionParts]]) {
+  const missing=parts.filter(part=>part.parent&&!exportedParts.get(id).has(part.id));
+  if(missing.length)throw new Error(`Missing ${id} geometry: ${missing.map(part=>part.id).join(', ')}`);
+}
 
 const names=['three','react','react-dom','scheduler'];
 const licenses=await Promise.all(names.map(async (name)=>{
@@ -50,10 +69,9 @@ const licenses=await Promise.all(names.map(async (name)=>{
   return `## ${name} ${pkg.version}\n\n${await readFile(resolve(repository,'node_modules',name,'LICENSE'),'utf8')}`;
 }));
 await writeFile(resolve(out,'THIRD-PARTY-NOTICES.md'),'# Included runtime licenses\n\n'+licenses.join('\n\n'));
-await writeFile(resolve(out,'CG6300-P1.md'),await readFile(resolve(repository,'docs/CG6300-P1.md')));
-await writeFile(resolve(out,'CG6300-VALIDATION.md'),await readFile(resolve(repository,'docs/CG6300-VALIDATION.md')));
-await writeFile(resolve(out,'OFFLINE-README.md'),await readFile(resolve(repository,'docs/OFFLINE-README.md')));
-const checks=['CG6300-OneView.html','CG6300-visualization.glb','CG6300-P1.md','CG6300-VALIDATION.md','OFFLINE-README.md','THIRD-PARTY-NOTICES.md'];
+const documents=['CG6300-P1.md','SEMVISION-P1.md','OFFLINE-README.md','ONEVIEW-VALIDATION.md'];
+for(const name of documents)await writeFile(resolve(out,name),await readFile(resolve(repository,'docs',name)));
+const checks=[viewerName,...models.map(model=>model.name),...documents,'THIRD-PARTY-NOTICES.md'];
 const checksums=await Promise.all(checks.map(async(name)=>`${createHash('sha256').update(await readFile(resolve(out,name))).digest('hex')}  ${name}`));
 await writeFile(resolve(out,'SHA256SUMS.txt'),checksums.join('\n')+'\n');
-console.log(`Offline output at ${out}: ${glb.length} bytes GLB, ${chunk.nodes.length} nodes.`);
+console.log(`Offline viewer and ${models.length} static GLBs in ${out}`);

@@ -45,6 +45,25 @@ describe('production CG6300 model', () => {
     expect(new Box3().setFromObject(lock).containsPoint(transferPose(.35))).toBe(true);
   });
 
+  it('switches the upper facade and three docked carriers as one presentation', () => {
+    const {shell,setPresentation}=createMachine();
+    const visible=(id:string)=>{
+      let object:Object3D|null=shell.getObjectByName(id)!;
+      expect(object).toBeTruthy();
+      while(object){if(!object.visible)return false;object=object.parent;}
+      return true;
+    };
+    const carriers=['foup-a','foup-b','foup-c'];
+    for(const variant of ['installed','loaded','installed'] as const) {
+      setPresentation(variant);
+      const loaded=variant==='loaded';
+      expect(carriers.map(visible)).toEqual([loaded,loaded,loaded]);
+      expect(visible('upper-fascia')).toBe(loaded);
+      expect(visible('front-mesh')).toBe(!loaded);
+      expect(visible('roof-beacon')).toBe(!loaded);
+    }
+  });
+
   it('returns the wafer to its dock and keeps the known wafer size', () => {
     const model=createMachine();
     const wafer=model.root.getObjectByName('wafer')!;

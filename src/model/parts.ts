@@ -7,9 +7,12 @@ const entry = (id: string, parent: string | null, label: string, confidence: Evi
 export const parts: Part[] = [
   entry(root, null, 'Hitachi CG6300', 'Mixed', '공개 CG6300 i 판매 구성의 외관과 동계열 내부 사진을 기준으로 만든 시각화입니다. 웨이퍼 지름을 제외한 외형 치수는 시각 추정입니다.', 'S-F', 'L-ID'),
   entry('enclosure', root, 'Main Enclosure', 'Observed', '회색 외피, 베이스 프레임과 파란색 계열 하단 프레임의 관찰된 비율을 반영했습니다.', 'S-Q', 'S-S'),
-  entry('side-panels', 'enclosure', 'Side Access Panels', 'Observed', '측면 도어 분할과 매입 손잡이를 관찰했습니다. 반대편의 일부 세부는 대칭 근사입니다.', 'S-S'),
+  entry('side-panels', 'enclosure', 'Side Access Panels', 'Observed', '측면의 도어 세 개와 매입 손잡이 배열을 관찰했습니다. 반대편의 일부 세부는 대칭 근사입니다.', 'S-S', 'HT-SIDE'),
   entry('transfer-side-cover', 'enclosure', 'Transfer Side Cover and Window', 'Mixed', '판매 측면 사진의 반사 외장, 작은 창과 하부 개구부를 분리해 그렸습니다. 안쪽 기능과 반대편의 동일 구성은 미확인입니다.', 'S-S'),
   entry('front-mesh', 'enclosure', 'Upper Mesh Panels', 'Observed', '판매 사진에서 확인한 두 개의 상단 망 영역입니다. 제조사 사진의 매끈한 외피와 다릅니다.', 'S-F', 'L-F'),
+  entry('upper-fascia', 'enclosure', 'Smooth Upper Fascia', 'Observed', '제조사 탑재 구성에 보이는 매끈한 전면 상부 패널입니다. 내부 형상, 옵션명과 교환 가능성은 미확인입니다.', 'H-F', 'H-R'),
+  entry('roof-beacon', 'enclosure', 'Roof Warning Beacon', 'Mixed', 'SL Semi 설치 사진의 지붕 가장자리에 보이는 돔형 표시등입니다. 렌즈의 세부 형상과 동작은 추정입니다.', 'S-F', 'S-Q'),
+  entry('load-port-base','enclosure','Front Base Sill','Observed','SL Semi 설치 정면에서 Port 전방을 가로지르는 기초 레일과 양 끝의 회귀 단면을 확인했습니다.','S-F','S-Q'),
   entry('service-panel', 'enclosure', 'End Service Panels', 'Mixed', '큰 도어 이중 손잡이와 돌출 커버의 외관을 반영했습니다. 장비 좌표에 대한 배치는 추정입니다.', 'S-R'),
   entry('load-port-assembly', root, 'Load Port Assembly', 'Observed', '전면 Port 3열. 각 열의 Door Plate, Status Strip, Docking Tray, Lower Pedestal을 개별 선택할 수 있습니다.', 'H-F', 'S-F', 'L-F'),
   ...['A', 'B', 'C'].flatMap((letter) => {
@@ -20,6 +23,7 @@ export const parts: Part[] = [
       entry(id+'-tray', id, 'Docking Tray', 'Observed', '전방으로 돌출된 흰색 받침과 상면 도킹 형상입니다.', 'S-F', 'S-Q', 'L-F'),
       entry(id+'-status', id, 'Status Strip', 'Observed', '가로로 배치된 표시부입니다. 표시 색과 동작 규칙은 재현하지 않습니다.', 'S-F', 'L-F'),
       entry(id+'-pedestal', id, 'Lower Pedestal', 'Observed', '흰색 하단 하우징과 하부 슬롯입니다.', 'S-F', 'L-F'),
+      entry('foup-'+letter.toLowerCase(),id,'FOUP '+letter,'Mixed','제조사 사진 속 짙은 색 운반 용기를 탑재 상태로 표현했습니다. 하부 받침, 외형과 위치는 관찰값이며 측면 리브·상부 파지부 상세와 치수는 근사입니다.','H-F','H-R','HHT-01'),
     ];
   }),
   entry('signal-tower', root, 'Signal Tower', 'Observed', '전면 측면에 보이는 설치 상태의 표시등과 버튼 외형입니다.', 'S-F', 'L-F'),
@@ -33,6 +37,8 @@ export const parts: Part[] = [
   entry('load-lock-lift', 'load-lock', 'Wafer Lift and Support Pins', 'Concept / Inferred', '웨이퍼 지지·승강 모듈의 개념 형상입니다.', 'HHT-01'),
   entry('process-bay', root, 'Process Bay', 'Mixed', '열린 HT044의 프레임, 원통, 플랜지, 케이블의 관찰된 관계를 모델링했습니다. 설치 좌표는 근사입니다.', 'L-S', 'L-P'),
   entry('metrology-frame', 'process-bay', 'Metrology Frame and Baseplate', 'Mixed', '개방 사진에서 보이는 지지 프레임과 평판 외형을 반영했습니다.', 'L-P'),
+  entry('instrument-bridge','process-bay','Instrument Support Bridge','Mixed','개방 계측 구획의 수직 지주와 상부 브래킷을 단순화했습니다. 장착물 기능과 좌표는 추정입니다.','HT-BAY','L-P'),
+  entry('auxiliary-cylinder','process-bay','Flanged Cylindrical Housing','Mixed','판매 사진에서 보이는 금속 원통과 플랜지의 상대 크기를 근사했습니다. 기능명과 계측부 안의 장착 위치는 미확인입니다.','HT-CYL','L-P'),
   entry('sem-column', 'process-bay', 'SEM Column', 'Mixed', '제조사가 컬럼 기능을 공개했습니다. 수직 금속 본체를 외형 후보로 사용했습니다.', 'HHT-01', 'L-P'),
   entry('column-stack', 'sem-column', 'Column Barrel and Flanges', 'Mixed', '수직 원통과 겹친 플랜지의 시각 근사입니다. 광학 내부 상세는 미확인입니다.', 'L-P'),
   entry('column-feedthroughs', 'sem-column', 'Column Feedthroughs', 'Mixed', '수직 금속 본체 측면의 돌출 연결부 외형을 분리했습니다. 종단과 기능은 추정입니다.', 'L-P'),
@@ -51,7 +57,9 @@ export const parts: Part[] = [
   entry('cabinet-enclosure', 'rear-cabinet', 'Cabinet Enclosure', 'Mixed', '외부 전장 프레임과 도어, 하부 베이스를 재현했습니다.', 'S-R','L-E'),
   entry('cabinet-rack', 'rear-cabinet', 'Power and Control Rack', 'Mixed', '개방 전장 사진의 멀티 셸프와 하우징을 분리했습니다. 개별 모듈의 전기 사양은 미확인입니다.', 'L-E'),
   entry('cabinet-connectors', 'rear-cabinet', 'Connector Panel', 'Observed', '커넥터 개구부가 배열된 금속 플레이트를 사진 기준으로 단순화했습니다.', 'L-ID'),
-  entry('cabinet-fans', 'rear-cabinet', 'Cabinet Fan Bank', 'Observed', '열린 도어의 팬 배열을 사진에서 확인했습니다. 규격과 전기 연결은 미확인입니다.', 'L-E'),
+  entry('cabinet-fans', 'rear-cabinet', 'Cabinet Fan Bank', 'Observed', '열린 도어에서 상단 한 쌍, 가운데 세 개, 하단 한 쌍과 사이의 사각 개구부가 보입니다. 외부 캐비닛 안의 장착 방향과 치수는 근사입니다.', 'HT-FAN','L-E'),
+  entry('cabinet-door-sockets','rear-cabinet','Door Connector Array','Mixed','판매 사진의 하부 팬 옆에 있는 3열 원형 접속부를 재현했습니다. 각 단자의 기능과 배선은 미확인입니다.','HT-IO'),
+  entry('rack-card-cage','cabinet-rack','Card Cage and Cable Loom','Mixed','별도 랙 사진 하단의 세로 카드 전면과 반복 케이블 루프를 재현했습니다. 팬 도어와 동일 캐비닛 사양인지는 미확인입니다.','HT-RACK'),
   entry('utility-umbilical', 'rear-cabinet', 'External Cable Bundle', 'Mixed', '본체와 캐비닛 사이의 외부 연결을 개념적으로 표시합니다. 포트 대응은 미확인입니다.', 'S-Q','S-R'),
   entry('wafer-transfer-robot', 'wafer-handling', 'Wafer Transfer Robot', 'Concept / Inferred', '수직 베이스와 겹친 링크의 후보 사진을 바탕으로 구성한 설명용 구동부입니다.', 'L-A'),
   entry('robot-base', 'wafer-transfer-robot', 'Robot Base', 'Concept / Inferred', '원통형 지지부 외형을 사진 후보를 참고해 재구성했습니다.', 'L-A'),
@@ -61,7 +69,15 @@ export const parts: Part[] = [
 ];
 
 export const partById = new Map(parts.map((part) => [part.id, part]));
+const ht044='https://tw.limitekltd.com/resources/uploads/pdf/%28HT044%29%20Hitachi%20CG6300i%20compressed%2002.pdf';
 export const sourceLinks: Record<string, {label: string; url: string}> = {
+  'H-R': {label:'Hitachi Review · 2016-01/02 p.99 Fig.3',url:'https://www.hitachi-hightech.com/file/jp/pdf/about/corporate/corp_archives/hitachihyoron/2016_01_02_15.pdf#page=2'},
+  'HT-FAN': {label:'LIMITEK HT044 사진집 · p.6, 16–18 팬 도어',url:ht044+'#page=6'},
+  'HT-IO': {label:'LIMITEK HT044 사진집 · p.18–19 접속부',url:ht044+'#page=19'},
+  'HT-RACK': {label:'LIMITEK HT044 사진집 · p.29–35 카드 랙',url:ht044+'#page=30'},
+  'HT-CYL': {label:'LIMITEK HT044 사진집 · p.40–42 원통 하우징',url:ht044+'#page=41'},
+  'HT-BAY': {label:'LIMITEK HT044 사진집 · p.82–85 계측 지주',url:ht044+'#page=84'},
+  'HT-SIDE': {label:'LIMITEK HT044 사진집 · p.98 측면 도어',url:ht044+'#page=98'},
   'HHT-01': {label:'Hitachi 공식 사양 · p.1–2',url:'https://www.hitachi-hightech.com/file/global/pdf/about/news/2015/nr20150714.pdf#page=2'},
   'H-F': {label:'Hitachi · FOUP 탑재 전면 사시',url:'https://www.hitachi.co.jp/recruit/newgraduate/jm-navi/hightech/index.html?id=tab1'},
   'S-F': {label:'SL Semi · p.3 우상 정면',url:'https://static1.squarespace.com/static/578aa7a9d482e9c5cd54ab23/t/68f15c38c255f66f01de509e/1760648248445/14075%2BHitachi%2BCG6300.pdf#page=3'},

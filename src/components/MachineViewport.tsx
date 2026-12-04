@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createMachine } from '../model/machine';
-import { partById } from '../model/parts';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import type { Equipment } from '../model/equipment';
 
 export type Mode = 'exterior' | 'interior' | 'cad';
 export type CameraView = 'iso' | 'front' | 'side' | 'rear' | 'top' | 'transfer';
 type Props = {
+  equipment: Equipment;
+  presentation?: 'installed'|'loaded';
   mode: Mode; selected: string; concept: boolean; progress: number; playing: boolean;
   view: CameraView; fit: number; focus: number; isolated: boolean; section: number | null;
   showHotspots: boolean; select: (id: string) => void; inspect: (id: string) => void; advance: (delta: number) => void;
@@ -15,18 +17,14 @@ type Props = {
 const views: Record<CameraView,[number,number,number]> = {
   iso:[4,2.4,5.4], front:[0,0,1], side:[1,0,0], rear:[0,0,-1], top:[0,1,.0001], transfer:[2,4.8,5.4],
 };
-const hotspots = [
-  {id:'load-port-assembly', anchor:[-.84,.89,1.62]},
-  {id:'load-lock', anchor:[-.83,2.26,.76]},
-  {id:'process-bay', anchor:[.50,2.28,-.35]},
-  {id:'rear-cabinet', anchor:[2.35,1.43,-.33]},
-] as const;
 
 export function MachineViewport(props: Props) {
   const host = useRef<HTMLDivElement>(null);
   const markers = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   latest.current = props;
+  const { equipment }=props;
+  const {hotspots, partById}=equipment;
   useEffect(() => {
     const node = host.current;
     if (!node) return;
@@ -39,11 +37,18 @@ export function MachineViewport(props: Props) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.23;
+    renderer.toneMappingExposure = 1.04;
     const scene = new T.Scene();
-    scene.background = new T.Color(0xececec);
-    scene.add(new T.HemisphereLight(0xffffff,0x777777,2.4));
-    const key = new T.DirectionalLight(0xffffff,2.35);
+    scene.background = new T.Color(0x232426);
+    scene.fog = new T.FogExp2(0x232426,.046);
+    const studio=new RoomEnvironment();
+    const pmrem=new T.PMREMGenerator(renderer);
+    const reflection=pmrem.fromScene(studio,.04,.1,50,{size:128});
+    scene.environment=reflection.texture;
+    scene.environmentIntensity=.65;
+    studio.dispose(); pmrem.dispose();
+    scene.add(new T.HemisphereLight(0xffffff,0x888888,1.08));
+    const key = new T.DirectionalLight(0xffffff,2.1);
     key.position.set(-3.8,7,4);
     key.castShadow = true;
     key.shadow.mapSize.set(1024,1024);
@@ -51,34 +56,62 @@ export function MachineViewport(props: Props) {
     key.shadow.camera.top=4;key.shadow.camera.bottom=-4;
     key.shadow.normalBias=.028;
     key.shadow.intensity=.72;
-    scene.add(key,new T.DirectionalLight(0xffffff,.6));
-    const grid = new T.GridHelper(24,48,0xababab,0xd2d2d2);
+    const rim=new T.DirectionalLight(0xffffff,1.85);
+    rim.position.set(3.5,4,-4);
+    scene.add(key,rim);
+    const grid = new T.GridHelper(40,80,0x68696a,0x68696a);
+    grid.material.transparent=true;grid.material.opacity=.19;grid.material.depthWrite=false;
     grid.position.y=-.005;
     scene.add(grid);
-    const floor = new T.Mesh(new T.PlaneGeometry(70,70),new T.MeshStandardMaterial({color:0xb6b6b6,roughness:1}));
+    const floor = new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshBasicMaterial({color:0x292a2c,toneMapped:false}));
     floor.rotation.x=-Math.PI/2;
     floor.position.y=-.013;
-    floor.receiveShadow=true;
     scene.add(floor);
+    const shadow=new T.Mesh(floor.geometry,new T.ShadowMaterial({opacity:.42,depthWrite:false}));
+    shadow.rotation.copy(floor.rotation);shadow.position.y=-.01;shadow.receiveShadow=true;
+    scene.add(shadow);
 
-    const machine = createMachine();
+    const machine = equipment.createModel();
     scene.add(machine.root);
+    const machineBounds=new T.Box3().setFromObject(machine.root);
+    const machineCenter=machineBounds.getCenter(new T.Vector3());
+    const corners:T.Vector3[]=[];
+    machine.root.traverse((object)=>{
+      if(!(object instanceof T.Mesh))return;
+      const geometry=object.geometry;
+      if(!geometry.boundingBox)geometry.computeBoundingBox();
+      const {min,max}=geometry.boundingBox!;
+      for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])
+        corners.push(new T.Vector3(x,y,z).applyMatrix4(object.matrixWorld).sub(machineCenter));
+    });
     const camera = new T.PerspectiveCamera(37,1,.05,80);
     const controls = new OrbitControls(camera,renderer.domElement);
     controls.enableDamping=true;
-    controls.minDistance=1.3; controls.maxDistance=19;
+    controls.minDistance=.15; controls.maxDistance=24;
     controls.maxPolarAngle=Math.PI*.57;
     const clipping = new T.Plane(new T.Vector3(0,-1,0));
     const sectionPlanes = [clipping];
     const noClipping: T.Plane[] = [];
     const projected = new T.Vector3();
     const buttons = Array.from(markers.current?.querySelectorAll('button') ?? []);
+    let dirty=true;
+    const invalidate=()=>{dirty=true;};
+    controls.addEventListener('change',invalidate);
     let lastView: CameraView | undefined, lastFit=-1, zoomedPart: string | null=null;
     const fit = (view:CameraView) => {
-      const wide=Math.min(1,camera.aspect/1.12);
-      const distance=(view==='iso'||view==='transfer'?6.35:5.85)/Math.max(.37,wide);
-      controls.target.set(.10,1.12,.06);
-      camera.position.copy(controls.target).addScaledVector(new T.Vector3(...views[view]).normalize(), distance);
+      const forward=new T.Vector3(...views[view]).normalize();
+      const right=new T.Vector3().crossVectors(camera.up,forward).normalize();
+      const up=new T.Vector3().crossVectors(forward,right);
+      const tan=Math.tan(T.MathUtils.degToRad(camera.fov*.5));
+      let distance=0;
+      for(const point of corners){
+        const horizontal=Math.abs(point.dot(right))/(tan*camera.aspect*.77);
+        const vertical=Math.abs(point.dot(up))/(tan*.73);
+        distance=Math.max(distance,point.dot(forward)+Math.max(horizontal,vertical));
+      }
+      controls.target.copy(machineCenter);
+      camera.position.copy(machineCenter).addScaledVector(forward,distance);
+      dirty=true;
       controls.update();
     };
     const resize = new ResizeObserver(() => {
@@ -87,6 +120,7 @@ export function MachineViewport(props: Props) {
       renderer.setSize(rect.width,rect.height,false);
       camera.aspect=rect.width/rect.height;
       camera.updateProjectionMatrix();
+      dirty=true;
       if (zoomedPart===latest.current.selected) focusPart(zoomedPart);
       else fit(latest.current.view);
     });
@@ -105,17 +139,20 @@ export function MachineViewport(props: Props) {
       highlighted.emissive.setHex(0x353535);
       selectionMaterials.set(normal,highlighted);
     }
-    const wireMaterial=new T.MeshStandardMaterial({color:0x666666,wireframe:true,emissive:0x101010});
-    const wireSelected=new T.MeshStandardMaterial({color:0x202020,wireframe:true,emissive:0x101010});
+    const wireMaterial=new T.MeshBasicMaterial({color:0xababab,wireframe:true});
+    const wireSelected=new T.MeshBasicMaterial({color:0xffffff,wireframe:true});
     function isSelected(id:string,selected:string) {
-      if(selected==='cg6300')return false;
+      if(selected===equipment.id)return false;
       let node:string|null|undefined=id;
       while(node){if(node===selected)return true; node=partById.get(node)?.parent;}
       return false;
     }
     function resetMaterials(state:Props) {
-      machine.shell.traverse((object)=>{
-        if(object instanceof T.LineSegments)object.visible=!state.isolated||isSelected('front-mesh',state.selected);
+      machine.root.traverse((object)=>{
+        if(!(object instanceof T.LineSegments))return;
+        let part:T.Object3D|null=object;
+        while(part&&!part.userData.componentId)part=part.parent;
+        object.visible=!state.isolated||Boolean(part&&isSelected(part.userData.componentId,state.selected));
       });
       for(const {mesh,id,normal} of meshes){
         const marked=isSelected(id,state.selected);
@@ -132,7 +169,7 @@ export function MachineViewport(props: Props) {
       const radius=bounds.getBoundingSphere(new T.Sphere()).radius;
       const bearing=camera.position.clone().sub(controls.target).normalize();
       controls.target.copy(center);
-      camera.position.copy(center).addScaledVector(bearing,Math.max(1.35,radius*4.2/Math.min(1,camera.aspect)));
+      camera.position.copy(center).addScaledVector(bearing,Math.max(.18,radius*3.95/Math.min(1,camera.aspect)));
       controls.update();
     }
     const ray=new T.Raycaster(), cursor=new T.Vector2();
@@ -160,10 +197,16 @@ export function MachineViewport(props: Props) {
     renderer.domElement.addEventListener('pointerup',pointerUp);
 
     let frame=0, prevTime=0, prevMode:Mode|undefined, prevSelected='', prevProgress=-1, prevConcept=false, prevIsolated=false, prevFocus=latest.current.focus;
+    let previousState:Props|undefined;
     const render=(time:number)=>{
       const state=latest.current;
+      controls.update();
+      if(state===previousState&&!dirty&&!state.playing){frame=requestAnimationFrame(render);prevTime=time;return;}
+      dirty=false;
+      if(state.presentation!==previousState?.presentation)machine.setPresentation?.(state.presentation??'installed');
+      previousState=state;
       if(state.view!==lastView||state.fit!==lastFit){zoomedPart=null;fit(state.view);lastView=state.view;lastFit=state.fit;}
-      machine.shell.visible=(state.mode==='exterior'||state.section!==null)&&!(state.mode!=='exterior'&&state.isolated&&state.selected==='rear-cabinet');
+      machine.shell.visible=(state.mode!=='interior'||state.section!==null)&&!(state.mode!=='exterior'&&state.isolated&&state.selected==='rear-cabinet');
       machine.interior.visible=state.mode!=='exterior'||state.section!==null;
       machine.concept.visible=state.mode!=='exterior'&&state.concept;
       renderer.clippingPlanes=state.section===null?noClipping:sectionPlanes;
@@ -207,15 +250,17 @@ export function MachineViewport(props: Props) {
       });
       materials.forEach((material)=>material.dispose());
       key.shadow.dispose();
+      reflection.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  },[]);
+  },[equipment,hotspots,partById]);
   return <>
-    <div className="machine-canvas" ref={host} aria-label="CG6300 3D 모델" />
+    <div className="machine-canvas" ref={host} aria-label={equipment.title+' 3D 모델'} />
     <div className="model-hotspots" ref={markers} hidden={!props.showHotspots} aria-label="주요 모듈">
       {hotspots.map(({id})=><button key={id} className="model-hotspot" onClick={()=>props.inspect(id)}>
-        <span aria-hidden="true">+</span>{id==='process-bay'?'Process Bay':partById.get(id)?.label}
+        <span aria-hidden="true">+</span>{partById.get(id)?.label}
       </button>)}
     </div>
   </>;
