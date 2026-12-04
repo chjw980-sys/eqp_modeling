@@ -241,9 +241,9 @@ export function createMachine() {
     for(const z of [-.15,.15]) box(lockBody,[.048,.179,.087],[x,1.042,z],m.steel,.01);
     for(const z of [-.153,.153]) cyl(lockBody,.019,.017,[x,1.137,z],m.gray);
   }
-  box(lockBody,[.49,.049,.32],[0,1.151,0],m.gray,.012);
-  cyl(lockBody,.066,.031,[0,1.192,0],m.steel);
-  cyl(lockBody,.044,.005,[0,1.210,0],m.glass);
+  box(lockBody,[.18,.049,.32],[-.15,1.151,0],m.gray,.012);
+  cyl(lockBody,.066,.031,[-.15,1.192,0],m.steel);
+  cyl(lockBody,.044,.005,[-.15,1.210,0],m.glass);
   for (const [id,z] of [['load-lock-inlet',.23],['load-lock-outlet',-.23]] as const) {
     const gate=group(lock,id,0,0,z);
     for(const x of [-.196,.196]) box(gate,[.069,.215,.067],[x,1.007,0],m.gray,.009);

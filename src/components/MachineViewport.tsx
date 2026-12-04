@@ -76,7 +76,7 @@ export function MachineViewport(props: Props) {
     let lastView: CameraView | undefined, lastFit=-1, zoomedPart: string | null=null;
     const fit = (view:CameraView) => {
       const wide=Math.min(1,camera.aspect/1.12);
-      const distance=(view==='iso'?6.35:5.85)/Math.max(.37,wide);
+      const distance=(view==='iso'||view==='transfer'?6.35:5.85)/Math.max(.37,wide);
       controls.target.set(.10,1.12,.06);
       camera.position.copy(controls.target).addScaledVector(new T.Vector3(...views[view]).normalize(), distance);
       controls.update();
