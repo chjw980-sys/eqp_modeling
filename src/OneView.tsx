@@ -3,12 +3,23 @@ import { MachineViewport, type CameraView, type Mode } from './components/Machin
 import { parts, partById, sourceLinks, type Part } from './model/parts';
 import { transferStages } from './model/machine';
 import './oneview.css';
+import './review.css';
 
-const cameras: [CameraView,string][]=[['iso','사시'],['front','정면'],['side','측면'],['rear','후면'],['top','상단']];
+const cameras: [CameraView,string][]=[['iso','사시'],['front','정면'],['side','측면'],['rear','후면'],['top','상단'],['transfer','이송 경로']];
 const views: [Mode,string][]=[['exterior','외관'],['interior','내부'],['cad','와이어프레임']];
 const stageStarts=[0,.15,.35,.54,.69];
-const interiorRoots = ['process-bay','rear-cabinet','wafer-transfer-robot','wafer'];
+const interiorRoots = ['process-bay','wafer-handling','service-lines','cabinet-rack','cabinet-connectors','cabinet-fans'];
+const exteriorShellParts = ['enclosure','side-panels','transfer-side-cover','front-mesh','service-panel','cabinet-enclosure'];
 const defaultOpen=['cg6300','load-port-assembly','process-bay'];
+
+function isInterior(id: string){
+  let part: string|null|undefined=id;
+  while(part){
+    if(interiorRoots.includes(part))return true;
+    part=partById.get(part)?.parent;
+  }
+  return false;
+}
 
 export default function OneView() {
   const [selected,setSelected]=useState('cg6300');
@@ -22,8 +33,11 @@ export default function OneView() {
   const [available,setAvailable]=useState(true);
   const [query,setQuery]=useState('');
   const [info,setInfo]=useState<'part'|'evidence'>('part');
-  const [tab,setTab]=useState<'scene'|'tree'|'details'>('scene');
-  const [mobileHeight,setMobileHeight]=useState<number>();
+  const [drawer,setDrawer]=useState<'tree'|'details'|null>(null);
+  const [motion,setMotion]=useState(false);
+  const [isolated,setIsolated]=useState(false);
+  const [focus,setFocus]=useState(0);
+  const [section,setSection]=useState<number|null>(null);
   const progressRef=useRef(0);
   const seek=useCallback((value:number)=>{
     progressRef.current=Math.max(0,Math.min(1,value));
@@ -35,16 +49,25 @@ export default function OneView() {
     if(value>=1)setPlaying(false);
   },[seek]);
   const select=useCallback((id:string)=>{
-    setSelected(id);setInfo('part');
+    setSelected(id);setInfo('part');setIsolated(false);setSection(null);
     const ancestors:string[]=[];
     let parent=partById.get(id)?.parent;
     while(parent){ancestors.push(parent);parent=partById.get(parent)?.parent;}
     setOpen((previous)=>new Set([...previous,...ancestors]));
-    if([id,...ancestors].some((value)=>interiorRoots.includes(value))) {
+    if(isInterior(id)) {
       setMode((previous)=>previous==='exterior'?'interior':previous);
       setConcept(true);
     }
+    if(exteriorShellParts.includes(id)||id==='rear-cabinet'){setMode('exterior');setPlaying(false);}
   },[]);
+  const pickPart=useCallback((id:string)=>{
+    select(id);
+    setDrawer('details');
+  },[select]);
+  const inspect=useCallback((id:string)=>{
+    pickPart(id);
+    setFocus((value)=>value+1);
+  },[pickPart]);
   const option=partById.get(selected)!;
   const filter=query.trim().toLowerCase();
   const matches=parts.filter((part)=>part.label.toLowerCase().includes(filter));
@@ -78,22 +101,42 @@ export default function OneView() {
     if(playing){setPlaying(false);return;}
     if(progress>=1)seek(0);
     setMode((previous)=>previous==='exterior'?'interior':previous);
-    setConcept(true);setPlaying(true);
+    setConcept(true);setPlaying(true);setSection(null);setIsolated(false);
   }
+  const toggleDrawer=(next:'tree'|'details')=>setDrawer((active)=>active===next?null:next);
+  const resetView=()=>{
+    setSelected('cg6300');setIsolated(false);setCamera('iso');setMode('exterior');
+    setFit((value)=>value+1);setPlaying(false);setSection(null);setMotion(false);setDrawer(null);seek(0);
+  };
+  const toggleMotion=()=>{
+    if(motion){setMotion(false);setPlaying(false);return;}
+    setMotion(true);setMode('interior');setConcept(true);setSection(null);
+    setSelected('cg6300');setDrawer(null);setCamera('transfer');
+    setIsolated(false);setFit((value)=>value+1);
+  };
+  const switchMode=(id:Mode)=>{
+    setMode(id);setIsolated(false);setSection(null);
+    if(id==='exterior')setPlaying(false);
+    if((id==='exterior'&&isInterior(selected))||(id!=='exterior'&&exteriorShellParts.includes(selected)))setSelected('cg6300');
+  };
+  const showHotspots=available&&selected==='cg6300'&&mode==='exterior'&&camera==='iso'&&section===null&&drawer===null&&!motion;
 
   return <main className="oneview">
     <header className="ov-header">
       <div className="ov-brand"><span aria-hidden="true" className="ov-mark">◈</span><strong>Equipment <em>3D OneView</em></strong></div>
-      <div className="header-divider" />
-      <div className="ov-title"><h1>Hitachi CG6300</h1><span>CD-SEM · 공개 실물 자료 기반</span></div>
       <span className="offline-tag"><i /> 오프라인 뷰어</span>
     </header>
-    <nav className="mobile-nav" aria-label="작업 영역">
-      {([['scene','3D 모델'],['tree','부품'],['details','근거·상세']] as const).map(([id,label])=><button key={id} aria-pressed={tab===id} onClick={()=>{setMobileHeight(id==='scene'?undefined:420);setTab(id);}}>{label}</button>)}
-    </nav>
-    <div className="ov-workspace" data-mobile-tab={tab} style={mobileHeight?{minHeight:mobileHeight}:undefined}>
-      <aside className="ov-panel part-panel" aria-label="부품 목록">
-        <div className="panel-title"><h2>부품 구조</h2><span>{parts.length-1}</span></div>
+    <div className="review-heading">
+      <div className="ov-title"><span className="equipment-category">CD-SEM</span><h1>Hitachi CG6300</h1><p>공개 실물 자료 기반 설비 모델</p></div>
+      <nav className="review-actions" aria-label="작업 영역">
+        <button aria-expanded={drawer==='tree'} aria-controls="equipment-parts" onClick={()=>toggleDrawer('tree')}>부품 탐색</button>
+        <button aria-expanded={drawer==='details'} aria-controls="equipment-details" onClick={()=>toggleDrawer('details')}>{selected==='cg6300'?'모델 정보':'부품 상세'}</button>
+        <button className="motion-toggle" aria-expanded={motion} aria-controls="equipment-motion" onClick={toggleMotion}>웨이퍼 이송</button>
+      </nav>
+    </div>
+    <div className="ov-workspace" data-drawer={drawer??'none'}>
+      <aside hidden={drawer!=='tree'} id="equipment-parts" className="ov-panel part-panel" aria-label="부품 목록">
+        <div className="panel-title"><h2>부품 구조 <span className="panel-count">{parts.length-1}</span></h2><button className="drawer-close" aria-label="부품 목록 닫기" onClick={()=>setDrawer(null)}>×</button></div>
         <input className="part-search" type="search" aria-label="영어 부품명 검색" placeholder="영어 부품명 검색" value={query} onChange={(e)=>setQuery(e.target.value)} />
         <div className="part-list" onKeyDown={movePartFocus}>
           {filter?<ul>{matches.map((part)=><li key={part.id}><button className="search-result" onClick={()=>{select(part.id);setQuery('');}}>{part.label}</button></li>)}</ul>
@@ -102,25 +145,36 @@ export default function OneView() {
         </div>
       </aside>
       <section className="ov-stage" aria-label="3D 뷰어">
-        <MachineViewport {...{mode,selected,concept,progress,playing,fit,available:setAvailable,view:camera,select,advance}} />
+        <MachineViewport {...{mode,selected,concept,progress,playing,fit,focus,isolated,section,showHotspots,inspect,available:setAvailable,view:camera,select:pickPart,advance}} />
         {!available&&<div className="canvas-fallback">이 브라우저에서 WebGL을 사용할 수 없습니다.<br />부품 목록과 공개 근거는 계속 볼 수 있습니다.</div>}
         <div className="stage-header">
-          <div className="display-switch" aria-label="표시 모드">{views.map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</div>
-          <div className="camera-switch" aria-label="카메라">{cameras.map(([id,label])=><button key={id} aria-pressed={camera===id} onClick={()=>{setCamera(id);setFit((v)=>v+1);}}>{label}</button>)}<button onClick={()=>setFit((v)=>v+1)}>맞춤</button></div>
+          <div className="display-switch" aria-label="표시 모드">{views.map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>switchMode(id)}>{label}</button>)}</div>
+          <div className="camera-switch"><select aria-label="카메라 방향" value={camera} onChange={(event)=>{setCamera(event.target.value as CameraView);setFit((v)=>v+1);}}>{cameras.map(([id,label])=><option key={id} value={id}>{label} 보기</option>)}</select><button onClick={resetView}>전체 맞춤</button></div>
         </div>
+        {selected!=='cg6300'&&<div className="selection-bar">
+          <strong>{option.label}</strong>
+          <div className="selection-actions">
+            <button onClick={()=>setFocus((value)=>value+1)}>부품 확대</button>
+            <button aria-pressed={isolated} onClick={()=>setIsolated((value)=>!value)}>{isolated?'격리 해제':'격리'}</button>
+            <button aria-pressed={section!==null} onClick={()=>setSection((height)=>height===null?1.38:null)}>단면</button>
+            <button onClick={()=>{setInfo('evidence');setDrawer('details');}}>근거</button>
+          </div>
+        </div>}
         <div className="stage-footer">
           <div className="stage-legend"><span className="axis-label">X <i>Y</i> <b>Z</b></span><span>드래그 회전 · 휠 확대 · 오른쪽 드래그 이동</span></div>
+          {section!==null&&<label className="section-slider">단면 높이<input type="range" aria-label="단면 높이" min=".35" max="2.3" step=".01" value={section} onChange={(event)=>setSection(Number(event.target.value))} /></label>}
           {mode!=='exterior'&&<label className="concept-switch"><input type="checkbox" checked={concept} onChange={(e)=>{setConcept(e.target.checked);if(!e.target.checked)setPlaying(false);}} /> 개념 구동부</label>}
         </div>
       </section>
-      <aside className="ov-panel info-panel" aria-label="부품 상세">
-        <div className="panel-title"><h2>선택 상세</h2></div>
+      <aside hidden={drawer!=='details'} id="equipment-details" className="ov-panel info-panel" aria-label="부품 상세">
+        <div className="panel-title"><h2>선택 상세</h2><button className="drawer-close" aria-label="부품 상세 닫기" onClick={()=>setDrawer(null)}>×</button></div>
         <div className="info-tabs"><button aria-pressed={info==='part'} onClick={()=>setInfo('part')}>부품 정보</button><button aria-pressed={info==='evidence'} onClick={()=>setInfo('evidence')}>공개 근거</button></div>
         {info==='part'?<div className="detail">
           <span className={'confidence '+(option.confidence==='Observed'?'observed':'inferred')}>{option.confidence}</span>
           <h2>{option.label}</h2>
           <p>{option.note}</p>
           <dl><dt>Component ID</dt><dd>{option.id}</dd><dt>참조 보기</dt><dd>{option.evidence.join(' · ')}</dd></dl>
+          {option.id==='rear-cabinet'&&<button className="plain-action" onClick={()=>{setMode((v)=>v==='exterior'?'interior':'exterior');setSection(null);}}>{mode==='exterior'?'캐비닛 내부 보기':'캐비닛 외관 보기'}</button>}
           <button className="plain-action" onClick={()=>setInfo('evidence')}>이 부품의 출처 보기</button>
         </div>:<div className="detail">
           <h2>{option.label}</h2>
@@ -132,7 +186,7 @@ export default function OneView() {
         </div>}
       </aside>
     </div>
-    <section className="ov-timeline" aria-label="웨이퍼 이송 개념 애니메이션">
+    <section hidden={!motion} id="equipment-motion" className="ov-timeline" aria-label="웨이퍼 이송 개념 애니메이션">
       <div className="timeline-summary"><strong>웨이퍼 이송</strong><span>Concept / Inferred</span></div>
       <div className="transport"><button className="play" onClick={play} disabled={!available}>{playing?'일시정지':'재생'}</button><button onClick={()=>{setPlaying(false);seek(0);}}>초기화</button></div>
       <div className="timeline-body">

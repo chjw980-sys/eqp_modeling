@@ -4,8 +4,10 @@ Hitachi CG6300의 공개 실물 사진을 바탕으로 외관과 주요 Assembly
 
 ## 현재 구현
 
-- 전면 Load Port 3열, Enclosure, Service Panel, Operator Console, 내부 Process Bay·Electrical Cabinet·SEM Column
+- 전면 Load Port 3열, Enclosure, Service Panel, Operator Console, 내부 Process Bay와 SEM Column
+- 원톤 데스크톱 뷰어와 4개 모듈 표시점. 선택 후 확대·격리·단면과 공개 근거를 표시합니다.
 - 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임, 원문 링크
+- 본체 외부에 분리한 Electrical Cabinet과 독립 Load Lock Assembly. Load Lock과 이송 경로는 개념 구성입니다.
 - 300 mm 웨이퍼 개념 애니메이션의 재생, 일시정지, 단계 이동과 복귀
 - 단일 HTML 오프라인 뷰어와 정적 GLB 내보내기
 - 사진별 적용 범위, 라이선스와 한계를 기록한 [P1 조사 문서](docs/CG6300-P1.md)

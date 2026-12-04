@@ -33,6 +33,18 @@ describe('production CG6300 model', () => {
     expect(model.concept.getObjectByName('wafer-transfer-robot')).toBeInstanceOf(Object3D);
   });
 
+  it('keeps the electrical cabinet outside the main body and routes the wafer through the load lock', () => {
+    const {root, fixed, interior}=createMachine();
+    const main=new Box3().setFromObject(fixed.getObjectByName('enclosure')!);
+    const cabinet=new Box3().setFromObject(root.getObjectByName('rear-cabinet')!);
+    cabinet.union(new Box3().setFromObject(fixed.getObjectByName('cabinet-enclosure')!));
+    expect(cabinet.min.x-main.max.x).toBeGreaterThan(.1);
+
+    const handling=interior.getObjectByName('wafer-handling')!;
+    const lock=handling.getObjectByName('load-lock')!;
+    expect(new Box3().setFromObject(lock).containsPoint(transferPose(.35))).toBe(true);
+  });
+
   it('returns the wafer to its dock and keeps the known wafer size', () => {
     const model=createMachine();
     const wafer=model.root.getObjectByName('wafer')!;
