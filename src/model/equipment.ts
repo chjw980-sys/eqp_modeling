@@ -47,7 +47,7 @@ export const equipmentCatalog: Equipment[] = [
     transferStages:['도킹 위치','픽업','Load Lock','리뷰 위치','복귀'], stageStarts:[0,.15,.35,.54,.69],
   },
   {
-    id:'verity', manufacturer:'Applied Materials', title:'VeritySEM II', category:'CD-SEM',
+    id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',
     parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])), sources:veritySources,
     hotspots:verityHotspots, createModel:createVerity,
     interiorRoots:verityInteriorRoots, exteriorShellParts:verityExteriorShellParts,

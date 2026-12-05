@@ -42,7 +42,7 @@ const models = [
   {name:'CG6300-visualization.glb', factory:createMachine, id:'cg6300', variant:'installed'},
   {name:'CG6300-FOUP.glb', factory:createMachine, id:'cg6300', variant:'loaded'},
   {name:'SEMVision-G6-G7.glb', factory:createSemvision, id:'semvision', variant:'two-port-family-reference'},
-  {name:'VeritySEM-II.glb', factory:createVerity, id:'verity', variant:'verity-ii-public-reference'},
+  {name:'VeritySEM-6i.glb', factory:createVerity, id:'verity', variant:'verity-6i-300mm-three-port'},
 ];
 const exportedParts=new Map();
 for (const {name,factory,id,variant} of models) {
