@@ -9,6 +9,7 @@ Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, �
 - 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임, 원문 링크
 - 본체 외부에 분리한 Electrical Cabinet과 독립 Load Lock Assembly. Load Lock과 이송 경로는 개념 구성입니다.
 - 설비별 웨이퍼 이송의 재생, 일시정지, 단계 이동과 복귀
+- 세 설비의 조립·분해 슬라이더, 분해 위치를 따라가는 모듈 표시점과 개념 웨이퍼 이송 경로
 - 단일 HTML 오프라인 뷰어와 정적 GLB 내보내기
 - CG6300은 판매 설비 외관과 제조사 FOUP 탑재 외관을 제공합니다. SEMVision은 G6/G7을 하나의 설비 항목으로 제공하며 대표 외관의 근거와 구성 차이를 기록합니다.
 - SEMVision의 Electronics Rack은 본체 외부에 독립 모듈로 표시합니다. VeritySEM 6i는 Intel Resale의 300 mm 3포트 이미지를 기준으로 하며 CAE의 세대 미표기 실물 사진으로 도킹부와 서비스 구획을 대조했습니다.

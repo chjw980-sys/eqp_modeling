@@ -3,6 +3,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Equipment } from '../model/equipment';
+import { createExplosion } from '../model/explosion';
 
 export type Mode = 'exterior' | 'interior' | 'cad';
 export type CameraView = 'iso' | 'front' | 'side' | 'rear' | 'top' | 'transfer';
@@ -10,6 +11,7 @@ type Props = {
   equipment: Equipment;
   presentation?: 'installed'|'loaded';
   mode: Mode; selected: string; concept: boolean; progress: number; playing: boolean;
+  spread: number; showTransfer: boolean;
   view: CameraView; fit: number; focus: number; isolated: boolean; section: number | null;
   showHotspots: boolean; select: (id: string) => void; inspect: (id: string) => void; advance: (delta: number) => void;
   available: (value: boolean) => void;
@@ -73,6 +75,24 @@ export function MachineViewport(props: Props) {
 
     const machine = equipment.createModel();
     scene.add(machine.root);
+    const explosion=createExplosion(machine,equipment.explosionMoves);
+    const routePoints=Array.from({length:65},(_,i)=>equipment.transferPose(equipment.stageStarts[3]*i/64).add(new T.Vector3(0,.027,0)));
+    const route=new T.Line(
+      new T.BufferGeometry().setFromPoints(routePoints),
+      new T.LineDashedMaterial({color:0xffdc89,dashSize:.070,gapSize:.037,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false}),
+    );
+    route.computeLineDistances();
+    route.visible=false;
+    route.renderOrder=10;
+    scene.add(route);
+    const waferMarker=new T.Mesh(
+      new T.RingGeometry(.156,.175,40),
+      new T.MeshBasicMaterial({color:0xffdc89,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,side:T.DoubleSide}),
+    );
+    waferMarker.rotation.x=-Math.PI/2;
+    waferMarker.visible=false;
+    waferMarker.renderOrder=11;
+    scene.add(waferMarker);
     const machineBounds=new T.Box3().setFromObject(machine.root);
     const machineCenter=machineBounds.getCenter(new T.Vector3());
     const corners:T.Vector3[]=[];
@@ -93,24 +113,45 @@ export function MachineViewport(props: Props) {
     const sectionPlanes = [clipping];
     const noClipping: T.Plane[] = [];
     const projected = new T.Vector3();
+    const markerOffset = new T.Vector3();
     const buttons = Array.from(markers.current?.querySelectorAll('button') ?? []);
     let dirty=true;
     const invalidate=()=>{dirty=true;};
     controls.addEventListener('change',invalidate);
     let lastView: CameraView | undefined, lastFit=-1, zoomedPart: string | null=null;
-    const fit = (view:CameraView) => {
-      const forward=new T.Vector3(...views[view]).normalize();
+    const fit = (view:CameraView, keepAngle=false) => {
+      const forward=keepAngle?camera.position.clone().sub(controls.target).normalize():new T.Vector3(...views[view]).normalize();
       const right=new T.Vector3().crossVectors(camera.up,forward).normalize();
       const up=new T.Vector3().crossVectors(forward,right);
       const tan=Math.tan(T.MathUtils.degToRad(camera.fov*.5));
+      let center=machineCenter;
+      let fittingPoints=corners;
+      if(latest.current.spread>0){
+        machine.root.updateMatrixWorld(true);
+        const bounds=new T.Box3();
+        const visiblePoints:T.Vector3[]=[];
+        for(const {mesh} of meshes){
+          if(!displayed(mesh))continue;
+          const {min,max}=mesh.geometry.boundingBox!;
+          for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+            const point=new T.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld);
+            visiblePoints.push(point);
+            bounds.expandByPoint(point);
+          }
+        }
+        if(!bounds.isEmpty()){
+          center=bounds.getCenter(new T.Vector3());
+          fittingPoints=visiblePoints.map(point=>point.sub(center));
+        }
+      }
       let distance=0;
-      for(const point of corners){
+      for(const point of fittingPoints){
         const horizontal=Math.abs(point.dot(right))/(tan*camera.aspect*.77);
         const vertical=Math.abs(point.dot(up))/(tan*.73);
         distance=Math.max(distance,point.dot(forward)+Math.max(horizontal,vertical));
       }
-      controls.target.copy(machineCenter);
-      camera.position.copy(machineCenter).addScaledVector(forward,distance);
+      controls.target.copy(center);
+      camera.position.copy(center).addScaledVector(forward,distance);
       dirty=true;
       controls.update();
     };
@@ -127,6 +168,8 @@ export function MachineViewport(props: Props) {
     resize.observe(node);
 
     const meshes:{mesh:T.Mesh;id:string;normal:T.MeshStandardMaterial}[]=[];
+    const movingParts=new Set<string>();
+    machine.concept.traverse(node=>{if(node.userData.componentId)movingParts.add(node.userData.componentId);});
     machine.root.traverse((object)=>{
       if(!(object instanceof T.Mesh)) return;
       let parent:T.Object3D|null=object;
@@ -197,34 +240,45 @@ export function MachineViewport(props: Props) {
     renderer.domElement.addEventListener('pointerup',pointerUp);
 
     let frame=0, prevTime=0, prevMode:Mode|undefined, prevSelected='', prevProgress=-1, prevConcept=false, prevIsolated=false, prevFocus=latest.current.focus;
-    let previousState:Props|undefined;
+    let previousState:Props|undefined, prevTransfer=false;
     const render=(time:number)=>{
       const state=latest.current;
       controls.update();
       if(state===previousState&&!dirty&&!state.playing){frame=requestAnimationFrame(render);prevTime=time;return;}
       dirty=false;
       if(state.presentation!==previousState?.presentation)machine.setPresentation?.(state.presentation??'installed');
+      const transferActive=state.showTransfer||movingParts.has(state.selected);
+      const spreadChanged=state.spread!==previousState?.spread||transferActive!==prevTransfer;
+      if(spreadChanged)explosion.apply(state.spread,transferActive);
       previousState=state;
-      if(state.view!==lastView||state.fit!==lastFit){zoomedPart=null;fit(state.view);lastView=state.view;lastFit=state.fit;}
       const inspectCabinet=state.isolated&&state.selected===equipment.externalCabinetId&&state.mode!=='exterior';
-      machine.shell.visible=(state.mode!=='interior'||state.section!==null)&&!inspectCabinet;
-      machine.interior.visible=state.mode!=='exterior'||state.section!==null;
-      machine.concept.visible=state.mode!=='exterior'&&state.concept;
+      const expanded=state.spread>0;
+      machine.shell.visible=(expanded||state.mode!=='interior'||state.section!==null)&&!inspectCabinet;
+      machine.interior.visible=expanded||state.mode!=='exterior'||state.section!==null;
+      machine.concept.visible=state.mode!=='exterior'&&state.concept&&(!expanded||transferActive);
+      route.visible=expanded&&state.showTransfer&&state.concept;
+      waferMarker.visible=route.visible;
+      if(waferMarker.visible){waferMarker.position.copy(equipment.transferPose(state.progress));waferMarker.position.y+=.029;}
       renderer.clippingPlanes=state.section===null?noClipping:sectionPlanes;
       if(state.section!==null)clipping.constant=state.section;
       if(state.mode!==prevMode||state.selected!==prevSelected||state.isolated!==prevIsolated)resetMaterials(state);
-      if(state.progress!==prevProgress||state.mode!==prevMode||state.concept!==prevConcept)
-        machine.setProgress(state.progress,state.mode!=='exterior'&&state.concept);
-      if(state.focus!==prevFocus){zoomedPart=state.selected;focusPart(state.selected);}
+      if(spreadChanged||state.progress!==prevProgress||state.mode!==prevMode||state.concept!==prevConcept)
+        machine.setProgress(state.progress,machine.concept.visible);
+      if(state.view!==lastView||state.fit!==lastFit){
+        zoomedPart=null;fit(state.view);lastView=state.view;lastFit=state.fit;
+      }else if(spreadChanged&&zoomedPart===null)fit(state.view,true);
+      if(state.focus!==prevFocus||(spreadChanged&&zoomedPart===state.selected)){
+        zoomedPart=state.selected;focusPart(state.selected);
+      }
       if(state.playing&&prevTime)state.advance(Math.min(50,time-prevTime)/10000);
       prevTime=time;prevMode=state.mode;prevSelected=state.selected;prevProgress=state.progress;prevConcept=state.concept;
-      prevIsolated=state.isolated;prevFocus=state.focus;
+      prevIsolated=state.isolated;prevFocus=state.focus;prevTransfer=transferActive;
       controls.update();
       if(state.showHotspots) {
         camera.updateMatrixWorld();
-        for(const [index, {anchor}] of hotspots.entries()) {
+        for(const [index, {id,anchor}] of hotspots.entries()) {
           const button=buttons[index];
-          projected.set(anchor[0],anchor[1],anchor[2]).project(camera);
+          projected.set(anchor[0],anchor[1],anchor[2]).add(explosion.offsetFor(id,markerOffset)).project(camera);
           button.hidden=projected.z<0||projected.z>1||Math.abs(projected.x)>.9||Math.abs(projected.y)>.85;
           if(button.hidden)continue;
           button.style.left=`${(projected.x+1)*50}%`;

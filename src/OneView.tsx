@@ -35,6 +35,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   const [playing,setPlaying]=useState(false);
   const [progress,setProgress]=useState(0);
   const [motion,setMotion]=useState(false);
+  const [spread,setSpread]=useState<number|null>(null);
   const [available,setAvailable]=useState(true);
   const [inspector,setInspector]=useState(false);
   const [info,setInfo]=useState<'part'|'evidence'>('part');
@@ -123,7 +124,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   }
   function seekStage(time:number){setPlaying(false);setMode('interior');setConcept(true);seek(time);}
   const stage=equipment.stageStarts.reduce((active,start,index)=>progress>=start?index:active,0);
-  const showHotspots=available&&selected===root&&mode==='exterior'&&camera==='iso'&&section===null&&!motion&&markers;
+  const showHotspots=available&&selected===root&&(mode==='exterior'||(spread??0)>0)&&camera==='iso'&&section===null&&!motion&&markers;
 
   useEffect(()=>{
     document.title=equipment.title+' · Equipment 3D OneView';
@@ -194,12 +195,16 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
       <section className="model-workspace" aria-label={equipment.title+' 작업공간'}>
         <header className="model-heading">
           <div><div className="manufacturer">{equipment.manufacturer}</div><div className="model-identity"><h1>{equipment.title}</h1><span className="equipment-category">{equipment.category}</span></div></div>
-          <button className="motion-button" aria-expanded={motion} onClick={toggleMotion}><ViewerIcon name="flow" size={17}/>웨이퍼 이송</button>
+          <div className="model-actions">
+            <button className="motion-button explosion-button" aria-expanded={spread!==null} aria-controls="assembly-controls" disabled={!available}
+              onClick={()=>setSpread(spread===null?.82:null)}><ViewerIcon name="layers" size={17}/>분해 보기</button>
+            <button className="motion-button" aria-expanded={motion} onClick={toggleMotion}><ViewerIcon name="flow" size={17}/>웨이퍼 이송</button>
+          </div>
         </header>
         <div className="viewer-body" data-inspector={inspector}>
           <section className="studio" aria-label="3D 뷰어">
             <MachineViewport key={root} equipment={equipment} presentation={presentation} mode={mode} selected={selected} concept={concept} progress={progress}
-              playing={playing} fit={fit} focus={focus} isolated={isolated} section={section} showHotspots={showHotspots}
+              playing={playing} spread={spread??0} showTransfer={motion} fit={fit} focus={focus} isolated={isolated} section={section} showHotspots={showHotspots}
               inspect={inspect} available={setAvailable} view={camera} select={select} advance={advance}/>
             {!available&&<div className="canvas-fallback">WebGL을 사용할 수 없습니다. 왼쪽에서 부품과 공개 근거를 확인할 수 있습니다.</div>}
             <div className="stage-top">
@@ -214,7 +219,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
             <div className="stage-bottom">
               {selected!==root||motion?<button className="stage-chip" onClick={overview}><ViewerIcon name="reset" size={15}/>전체 모델</button>:
                 <button className="stage-chip marker-switch" aria-pressed={markers} onClick={()=>setMarkers(!markers)}><ViewerIcon name="marker" size={15}/>모듈 표시점</button>}
-              {mode!=='exterior'&&<label className="stage-chip"><input type="checkbox" checked={concept} onChange={(event)=>{setConcept(event.target.checked);if(!event.target.checked)setPlaying(false);}}/>개념 구동부</label>}
+              {mode!=='exterior'&&(motion||!spread||selected!==root)&&<label className="stage-chip"><input type="checkbox" checked={concept} onChange={(event)=>{setConcept(event.target.checked);if(!event.target.checked)setPlaying(false);}}/>개념 구동부</label>}
               {root==='cg6300'&&mode==='exterior'&&<div className="variant-switch" aria-label="CG6300 외관 구성">
                 <button aria-pressed={presentation==='installed'} onClick={()=>changePresentation('installed')}>판매 구성</button>
                 <button aria-pressed={presentation==='loaded'} onClick={()=>changePresentation('loaded')}>FOUP 탑재</button>
@@ -247,6 +252,13 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
             </div>
           </aside>}
         </div>
+        {spread!==null&&<section className="assembly-controls" id="assembly-controls" aria-label="조립과 분해">
+          <button aria-pressed={spread===0} onClick={()=>setSpread(0)}>조립</button>
+          <input type="range" aria-label="분해 정도" aria-valuetext={Math.round(spread*100)+'% 분해'} min="0" max="1" step=".01"
+            value={spread} onChange={(event)=>setSpread(Number(event.target.value))}/>
+          <button aria-pressed={spread===1} onClick={()=>setSpread(1)}>최대 분해</button>
+          <span>{motion?'이송 모듈은 조립 위치에 표시':'분해 간격은 설명용'}</span>
+        </section>}
         {motion&&<section className="motion-panel" aria-label="웨이퍼 이송 개념 애니메이션">
           <div className="motion-caption"><strong>웨이퍼 이송</strong><span>Concept / Inferred</span></div>
           <div className="transport"><button aria-label={playing?'일시정지':'재생'} title={playing?'일시정지':'재생'} onClick={playback} disabled={!available}><ViewerIcon name={playing?'pause':'play'} size={17}/></button><button aria-label="초기화" title="초기화" onClick={()=>seekStage(0)}><ViewerIcon name="reset" size={16}/></button></div>
