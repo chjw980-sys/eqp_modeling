@@ -1,6 +1,6 @@
 # Equipment 3D OneView
 
-Hitachi CG6300과 Applied Materials SEMVision G6/G7의 외관, 내부 모듈, 개념 이송을 보는 데스크톱 오프라인 뷰어입니다. 공개 사진으로 확인한 형상과 추정 구동부의 근거를 각 부품에서 확인할 수 있습니다.
+Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM II의 외관, 내부 모듈, 개념 이송을 보는 데스크톱 오프라인 뷰어입니다. 공개 사진으로 확인한 형상과 추정 구동부의 근거를 각 부품에서 확인할 수 있습니다.
 
 ## 현재 구현
 
@@ -8,10 +8,11 @@ Hitachi CG6300과 Applied Materials SEMVision G6/G7의 외관, 내부 모듈, �
 - 원톤 데스크톱 뷰어와 4개 모듈 표시점. 선택 후 확대·격리·단면과 공개 근거를 표시합니다.
 - 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임, 원문 링크
 - 본체 외부에 분리한 Electrical Cabinet과 독립 Load Lock Assembly. Load Lock과 이송 경로는 개념 구성입니다.
-- 300 mm 웨이퍼 개념 애니메이션의 재생, 일시정지, 단계 이동과 복귀
+- 설비별 웨이퍼 이송의 재생, 일시정지, 단계 이동과 복귀
 - 단일 HTML 오프라인 뷰어와 정적 GLB 내보내기
 - CG6300은 판매 설비 외관과 제조사 FOUP 탑재 외관을 제공합니다. SEMVision은 G6/G7을 하나의 설비 항목으로 제공하며 대표 외관의 근거와 구성 차이를 기록합니다.
-- 사진별 적용 범위와 재배포 조건을 확인할 수 있습니다. [CG6300 조사](docs/CG6300-P1.md) · [SEMVision 조사](docs/SEMVISION-P1.md)
+- SEMVision의 Electronics Rack은 본체 외부에 독립 모듈로 표시합니다. VeritySEM은 세대가 명시된 VeritySEM II의 정면과 로딩 구획을 기준으로 삼았습니다.
+- 사진별 적용 범위와 재배포 조건을 확인할 수 있습니다. [CG6300 조사](docs/CG6300-P1.md) · [SEMVision 조사](docs/SEMVISION-P1.md) · [VeritySEM II 조사](docs/VERITY-P1.md)
 - 데스크톱 조작, GLB 재로딩과 외부 연결 차단 상태의 실행 결과를 기록했습니다. [통합 검증 기록](docs/ONEVIEW-VALIDATION.md)
 
 ## 실행
@@ -29,7 +30,7 @@ npm run build
 npm run package:offline
 ```
 
-`release/Equipment-3D-OneView.html`은 두 설비, 코드와 스타일이 포함된 단일 파일입니다. 같은 폴더에 구성별 정적 GLB, 조사 문서, 라이선스, 무결성 해시가 생성됩니다. `dist/`는 로컬 정적 HTTP로 제공할 수 있습니다. [오프라인 실행 안내](docs/OFFLINE-README.md)
+`release/Equipment-3D-OneView.html`은 세 설비, 코드와 스타일이 포함된 단일 파일입니다. 같은 폴더에 구성별 정적 GLB, 조사 문서, 라이선스, 무결성 해시가 생성됩니다. `dist/`는 로컬 정적 HTTP로 제공할 수 있습니다. [오프라인 실행 안내](docs/OFFLINE-README.md)
 
 ## 보안·라이선스 경계
 

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { createMachine } from '../src/model/machine.ts';
 import { createSemvision, semvisionParts } from '../src/model/semvision.ts';
+import { createVerity, verityParts } from '../src/model/verity.ts';
 import { parts as cg6300Parts } from '../src/model/parts.ts';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
@@ -41,6 +42,7 @@ const models = [
   {name:'CG6300-visualization.glb', factory:createMachine, id:'cg6300', variant:'installed'},
   {name:'CG6300-FOUP.glb', factory:createMachine, id:'cg6300', variant:'loaded'},
   {name:'SEMVision-G6-G7.glb', factory:createSemvision, id:'semvision', variant:'two-port-family-reference'},
+  {name:'VeritySEM-II.glb', factory:createVerity, id:'verity', variant:'verity-ii-public-reference'},
 ];
 const exportedParts=new Map();
 for (const {name,factory,id,variant} of models) {
@@ -58,7 +60,7 @@ for (const {name,factory,id,variant} of models) {
   await writeFile(resolve(out,name),binary);
   console.log(`${name}: ${chunk.nodes.length} nodes`);
 }
-for(const [id,parts] of [['cg6300',cg6300Parts],['semvision',semvisionParts]]) {
+for(const [id,parts] of [['cg6300',cg6300Parts],['semvision',semvisionParts],['verity',verityParts]]) {
   const missing=parts.filter(part=>part.parent&&!exportedParts.get(id).has(part.id));
   if(missing.length)throw new Error(`Missing ${id} geometry: ${missing.map(part=>part.id).join(', ')}`);
 }
@@ -69,7 +71,7 @@ const licenses=await Promise.all(names.map(async (name)=>{
   return `## ${name} ${pkg.version}\n\n${await readFile(resolve(repository,'node_modules',name,'LICENSE'),'utf8')}`;
 }));
 await writeFile(resolve(out,'THIRD-PARTY-NOTICES.md'),'# Included runtime licenses\n\n'+licenses.join('\n\n'));
-const documents=['CG6300-P1.md','SEMVISION-P1.md','OFFLINE-README.md','ONEVIEW-VALIDATION.md'];
+const documents=['CG6300-P1.md','SEMVISION-P1.md','VERITY-P1.md','OFFLINE-README.md','ONEVIEW-VALIDATION.md'];
 for(const name of documents)await writeFile(resolve(out,name),await readFile(resolve(repository,'docs',name)));
 const checks=[viewerName,...models.map(model=>model.name),...documents,'THIRD-PARTY-NOTICES.md'];
 const checksums=await Promise.all(checks.map(async(name)=>`${createHash('sha256').update(await readFile(resolve(out,name))).digest('hex')}  ${name}`));

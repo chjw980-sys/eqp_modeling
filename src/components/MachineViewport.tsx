@@ -206,7 +206,8 @@ export function MachineViewport(props: Props) {
       if(state.presentation!==previousState?.presentation)machine.setPresentation?.(state.presentation??'installed');
       previousState=state;
       if(state.view!==lastView||state.fit!==lastFit){zoomedPart=null;fit(state.view);lastView=state.view;lastFit=state.fit;}
-      machine.shell.visible=(state.mode!=='interior'||state.section!==null)&&!(state.mode!=='exterior'&&state.isolated&&state.selected==='rear-cabinet');
+      const inspectCabinet=state.isolated&&state.selected===equipment.externalCabinetId&&state.mode!=='exterior';
+      machine.shell.visible=(state.mode!=='interior'||state.section!==null)&&!inspectCabinet;
       machine.interior.visible=state.mode!=='exterior'||state.section!==null;
       machine.concept.visible=state.mode!=='exterior'&&state.concept;
       renderer.clippingPlanes=state.section===null?noClipping:sectionPlanes;

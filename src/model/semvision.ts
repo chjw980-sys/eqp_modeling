@@ -8,11 +8,14 @@ const g7 = 'https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-
 const g6 = 'https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-next-generation-defect-review-and';
 export const semvisionSources: Record<string, { label: string; url: string }> = {
   'SV-G6': {label:'Applied Materials · G6 발표 / 검출 기능',url:g6},
-  'SV-G6-F': {label:'Applied Materials · 2013 Q4 발표 p.1 설치 사진',url:'https://investors.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1'},
+  'SV-G6-F': {label:'Applied Materials · 2013 Q4 발표 p.1 설치 사진',url:'https://ir.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1'},
   'SV-2P': {label:'Applied Materials · 2018 G7 출시 자료 / 두 포트 전면 사시',url:'https://www.appliedmaterials.com/cn/zh_cn/news-and-media/press-releases/semvision-g7-cn.html'},
   'SV-G7': {label:'Applied Materials · G7 제품 갤러리와 리뷰 기능',url:g7},
   'SV-R': {label:'GTI · G6 항목, G4/G6 공용 제품 이미지',url:'https://gt3i.com/defect-review/'},
   'SV-W': {label:'US11541354B2 · Evaluation 1, G6 사용 사례',url:'https://patents.google.com/patent/US11541354B2/en'},
+  'SV-G2-R': {label:'GlobalFoundries · SEMVision G2 매물 271382 / 보조 Electronic Rack 명시',url:'https://www.globalfoundriesusedequipment.com/items/271382/applied%2Bmaterials%2Bsouth%2Beast%2Basia%2Bpte.%2Bltd.w%2Bg2%2C%2B300%2Bmm%2C%2B2011'},
+  'SV-G3-R': {label:'Bridge Tronic · SEMVision G3 매물 74346 / 사진 33–38 외부 랙 참고',url:'https://www.bridgetronic.com/products/74346'},
+  'SV-G6-450': {label:'CAE · G6 450 매물 9200232 / 설치 정면 사진',url:'https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-g6-450/9200232'},
 };
 const observed: EvidenceState = 'Observed';
 const mixed: EvidenceState = 'Mixed';
@@ -22,15 +25,18 @@ function part(id:string, parent:string|null, label:string, confidence:EvidenceSt
 }
 const ports = ['A','B'] as const;
 export const semvisionParts: Part[] = [
-  part(family,null,'SEMVision G6/G7',mixed,'두 포트 홍보 사진을 외관 기준으로 삼은 제품군 공통 모델입니다. G7 공식 갤러리에는 세 포트 구성도 있습니다. 내부 위치와 움직임은 개념 표현입니다.','SV-2P','SV-G7','SV-G6-F'),
-  part('sv-enclosure',family,'System Enclosure',observed,'전면의 높은 타워와 높이가 낮은 후방 캐비닛이 이루는 단차를 반영했습니다. 전체 치수와 보이지 않는 면은 추정입니다.','SV-2P','SV-G6-F'),
+  part(family,null,'SEMVision G6/G7',mixed,'두 포트 외관을 기준으로 한 제품군 공통 모델입니다. G7에는 세 포트 구성도 있습니다. 외부 전장 랙은 별도 설치물로 표현했으며 정확한 위치와 내부 구동은 추정입니다.','SV-2P','SV-G7','SV-G6-F','SV-G3-R'),
+  part('sv-enclosure',family,'System Enclosure',observed,'전면의 높은 타워와 낮은 후방 본체 외함이 이루는 단차를 반영했습니다. 전체 치수와 보이지 않는 면은 추정입니다.','SV-2P','SV-G6-F','SV-G7'),
   part('sv-fascia','sv-enclosure','Front Fascia',observed,'상부의 수평 밴드, 좌우 패널과 중앙의 세로 홈이 기준 사진에서 보입니다.','SV-2P'),
   part('sv-side','sv-enclosure','Side Access Doors',mixed,'측면의 큰 분할 도어, 매입 손잡이, 하단 베이스 스커트를 단순화했습니다. 건너편과 후면의 도어 분할은 추정했습니다.','SV-2P','SV-R','SV-G7'),
   part('sv-service-door','sv-enclosure','Service Access Panel',observed,'전면 타워 측면에 점검창과 힌지, 상부 통풍구가 보입니다.','SV-2P'),
   part('sv-window','sv-service-door','Inspection Window',observed,'서비스 도어 위쪽의 어두운 모서리 둥근 창입니다.','SV-2P'),
   part('sv-signal','sv-enclosure','Signal Tower and Stop Buttons',observed,'전면 중앙 홈에 장착된 적층 표시등, 정면 및 측면 정지 버튼을 반영했습니다.','SV-2P'),
   part('sv-base','sv-enclosure','Base and Leveling Feet',mixed,'후면 캐비닛 하부에 바닥 간격과 받침이 보입니다. 보이지 않는 받침 위치는 추정했습니다.','SV-2P'),
-  part('sv-load-ports',family,'Load Port Assembly',observed,'선택한 두 포트 구성에는 독립된 받침과 두 캐리어가 있습니다. 3 FOUP 제품 사진은 별도 구성입니다.','SV-2P','SV-R','SV-G7'),
+  part('sv-workstation',family,'Operator Workstation Cabinet',observed,'G6 공식 설치 사진에서 본체 앞쪽의 별도 콘솔 캐비닛, 측면의 두 통풍구와 전면 서랍을 확인했습니다. G7 공통 제공 여부 및 설치 거리는 미확인입니다.','SV-G6-F'),
+  part('sv-displays','sv-workstation','Dual Operator Displays',observed,'G6 콘솔 상단에 나란히 놓인 두 모니터입니다. 화면 내용과 제품 표식은 생략했습니다.','SV-G6-F'),
+  part('sv-keyboard','sv-workstation','Keyboard Tray',observed,'G6 사진에서 콘솔 전면으로 나온 키보드 선반입니다. 이동 거리와 레일 규격은 미확인입니다.','SV-G6-F'),
+  part('sv-load-ports',family,'Load Port Assembly',observed,'선택한 두 포트 구성에는 독립된 받침과 두 캐리어가 있습니다. 3 FOUP 제품 사진은 별도 구성입니다.','SV-2P','SV-R','SV-G7','SV-G6-450'),
   ...ports.flatMap((letter)=>{
     const id='sv-port-'+letter.toLowerCase();
     return [
@@ -51,19 +57,25 @@ export const semvisionParts: Part[] = [
   part('sv-detector','sv-review','Electron Detector Assembly',mixed,'공개된 후방산란 전자 검출 기능을 표현했습니다. 측면 분기와 배선의 수 및 배치는 개념입니다.','SV-G6','SV-G7'),
   part('sv-chamber','sv-review','Review Chamber',concept,'Stage를 감싸는 절개형 시각화입니다. 실제 챔버 덮개와 포트 위치는 미확인입니다.','SV-G6','SV-G7'),
   part('sv-stage','sv-review','Wafer Review Stage',concept,'웨이퍼 아래에 지지 디스크, 가이드 및 캐리지를 표현했습니다. 축 구조와 스트로크는 미확인입니다.','SV-W','SV-G7'),
-  part('sv-services',family,'Service Module',concept,'설명용 지지 프레임, 진공 계통과 전장 랙을 함께 배치했습니다. 실기 장착 여부 및 경로는 미확인입니다.','SV-2P','SV-G7'),
+  part('sv-services',family,'Service Module',concept,'본체 내부의 설명용 지지 프레임과 진공 계통입니다. 실제 형상과 연결은 미확인입니다.','SV-2P','SV-G7'),
   part('sv-frame','sv-services','Support Frame',concept,'금속 가로대와 수직 기둥, 리뷰 데크의 개념 형상입니다.','SV-2P'),
   part('sv-vacuum','sv-services','Vacuum Lines and Pump',concept,'주름 배관, 펌프와 플랜지의 개념입니다. 실제 계통도와 연결 규격은 미확인입니다.','SV-G7'),
-  part('sv-rack','sv-services','Electronics Rack',concept,'후면 서비스 구획에 배치한 제어 장치와 케이블의 설명용 형상입니다.','SV-2P'),
+  part('sv-rack',family,'External Electronics Rack',concept,'본체와 분리한 전장 랙입니다. G2 매물의 보조 랙 표기와 G3 랙 사진을 참고했습니다. G6/G7의 랙 방향, 이격 거리, 베이 수는 공개 근거로 특정할 수 없습니다.','SV-G2-R','SV-G3-R'),
+  part('sv-rack-doors','sv-rack','Rack Doors and Side Panels',concept,'G3 랙 사진 33·34에 보이는 양쪽 문짝과 네 개의 매입 손잡이를 참고했습니다. G6/G7 도어의 상세 형상은 미확인입니다.','SV-G3-R'),
+  part('sv-rack-frame','sv-rack','Rack Frame and Casters',concept,'본체 베이스와 분리된 수직 프레임, 하부 프레임, 바퀴를 표현했습니다. G3 사진 34·38은 형태 참고 자료입니다.','SV-G3-R'),
+  part('sv-rack-bays','sv-rack','Control and Power Bays',concept,'G3 사진 34–38에서 보이는 두 베이, 높이가 다른 섀시, 카드 슬롯, 서랍과 빈 선반을 반영했습니다. G6/G7의 규격과 설치 순서는 미확인입니다.','SV-G3-R'),
+  part('sv-rack-fans','sv-rack','Rack Cooling Fans',concept,'G3 사진 38의 후면 팬 두 개와 보호망 형태를 참고했습니다. G6/G7의 팬 수와 배치는 추정입니다.','SV-G3-R'),
+  part('sv-rack-wiring','sv-rack','Rack Wiring Harness',concept,'G3 사진 35·38의 모듈 사이 배선을 참고했습니다. 종단, 커넥터 규격과 실제 전원 계통은 미확인입니다.','SV-G3-R'),
+  part('sv-rack-umbilical','sv-rack','Cabinet Interconnect Bundle',concept,'두 구조물 사이의 연결을 설명하는 외부 케이블 묶음입니다. 경로와 양쪽 접속 위치는 추정입니다.','SV-G2-R','SV-G3-R'),
 ];
 
-export const semvisionInteriorRoots=['sv-review','sv-transfer','sv-services'];
-export const semvisionExteriorShellParts=['sv-enclosure','sv-fascia','sv-side','sv-service-door','sv-window','sv-signal','sv-base','sv-port-a-carrier','sv-port-b-carrier'];
+export const semvisionInteriorRoots=['sv-review','sv-transfer','sv-services','sv-rack-bays','sv-rack-fans','sv-rack-wiring'];
+export const semvisionExteriorShellParts=['sv-enclosure','sv-fascia','sv-side','sv-service-door','sv-window','sv-signal','sv-base','sv-port-a-carrier','sv-port-b-carrier','sv-rack-doors'];
 export const semvisionHotspots: {id:string;anchor:Point}[]=[
   {id:'sv-load-ports',anchor:[-.65,.89,1.41]},
   {id:'sv-transfer',anchor:[-.69,2.10,.89]},
   {id:'sv-review',anchor:[.49,2.14,-.61]},
-  {id:'sv-enclosure',anchor:[.87,1.08,-.85]},
+  {id:'sv-rack',anchor:[2.54,1.21,-.28]},
 ];
 
 const stageTimes=[0,.15,.23,.35,.43,.54,.69,.78,.87,.94,1];
@@ -168,6 +180,30 @@ export function createSemvision() {
     cylinder(base,.067,.039,[x,.04,z],lining);
     cylinder(base,.028,.104,[x,.098,z],steel);
   }
+  const station=assembly(fixed,'sv-workstation',[-1.53,0,.94]);
+  station.rotation.y=-.20;
+  box(station,[.78,.705,.48],[0,.432,0],cream,.012);
+  box(station,[.80,.046,.505],[0,.811,0],pale,.009);
+  box(station,[.70,.067,.419],[0,.056,0],graphite,.008);
+  for(const y of [.618,.717]){
+    box(station,[.724,.08,.017],[0,y,.247],pale,.004);
+    box(station,[.094,.019,.009],[.063,y+.004,.258],lining,.003);
+  }
+  for(const y of [.268,.48]){
+    box(station,[.009,.181,.234],[.393,y,-.045],matte,.004);
+    for(let j=0;j<10;j++)box(station,[.005,.007,.195],[.399,y-.072+j*.016,-.045],graphite);
+  }
+  const monitors=assembly(station,'sv-displays');
+  for(const x of [-.19,.19]){
+    box(monitors,[.126,.016,.084],[x,.843,-.042],alloy,.004);
+    box(monitors,[.044,.084,.035],[x,.888,-.053],matte,.003);
+    box(monitors,[.360,.251,.033],[x,1.034,-.053],matte,.007);
+    box(monitors,[.333,.220,.009],[x,1.036,-.033],windowMaterial,.004);
+  }
+  const keyboard=assembly(station,'sv-keyboard');
+  box(keyboard,[.665,.026,.224],[0,.531,.309],pale,.006);
+  box(keyboard,[.463,.014,.128],[-.031,.555,.309],matte,.004);
+  for(let j=0;j<4;j++)box(keyboard,[.395,.003,.010],[-.031,.564,.271+j*.022],graphite,.001);
 
   const portBank=assembly(fixed,'sv-load-ports');
   let movingDoor:T.Group|undefined;
@@ -211,13 +247,86 @@ export function createSemvision() {
     for(const z of [-1.02,.71])box(frame,[1.56,.046,.046],[0,y,z],alloy);
   }
   box(frame,[1.48,.052,1.75],[0,.691,-.16],alloy,.008);
-  const rack=assembly(service,'sv-rack',[-.54,0,-.815]);
-  for(const x of [-.187,.187])box(rack,[.028,1.28,.353],[x,.99,0],steel,.003);
-  for(let i=0;i<5;i++){
-    const y=.47+i*.218;
-    box(rack,[.35,.18,.325],[0,y,0],alloy,.009);
-    box(rack,[.308,.114,.014],[0,y,.169],graphite,.003);
-    for(let j=0;j<6;j++)box(rack,[.016,.067,.006],[-.118+j*.034,y,.179],steel);
+  // The rack shares no frame or plinth with the main instrument. Its three
+  // display layers use the same origin so hiding doors exposes the mounted equipment.
+  const rackOrigin:Point=[2.08,0,-.66];
+  const rack=assembly(fixed,'sv-rack',rackOrigin);
+  const rackFrame=assembly(rack,'sv-rack-frame');
+  box(rackFrame,[1.16,.092,.72],[0,.171,0],alloy,.012);
+  box(rackFrame,[1.16,.04,.72],[0,1.99,0],cream,.009);
+  for(const x of [-.55,0,.55])for(const z of [-.326,.326]){
+    box(rackFrame,[.028,1.77,.036],[x,1.094,z],alloy,.003);
+  }
+  for(const x of [-.46,.46])for(const z of [-.256,.256]){
+    cylinder(rackFrame,.041,.055,[x,.052,z],graphite,[0,0,Math.PI/2]);
+    for(const dx of [-.032,.032])box(rackFrame,[.008,.063,.046],[x+dx,.081,z],steel);
+    box(rackFrame,[.082,.033,.062],[x,.124,z],alloy);
+  }
+  const rackDoors=assembly(shell,'sv-rack-doors',rackOrigin);
+  for(const x of [-.569,.569])box(rackDoors,[.024,1.755,.681],[x,1.087,0],cream,.006);
+  box(rackDoors,[1.095,1.748,.023],[0,1.088,-.34],cream,.005);
+  for(const side of [-1,1]){
+    box(rackDoors,[.553,1.746,.032],[side*.282,1.087,.346],pale,.006);
+    for(const y of [.71,1.42]){
+      box(rackDoors,[.032,.079,.01],[side*.071,y,.364],lining,.004);
+      box(rackDoors,[.014,.054,.011],[side*.071,y,.37],matte,.002);
+    }
+    for(const y of [.4,1.73])box(rackDoors,[.018,.062,.017],[side*.554,y,.359],steel,.003);
+  }
+  const bays=assembly(interior,'sv-rack-bays',rackOrigin);
+  for(const x of [-.51,-.039,.039,.51]){
+    box(bays,[.029,1.69,.028],[x,1.082,.276],steel,.003);
+    for(let j=0;j<15;j++)box(bays,[.011,.018,.003],[x,.314+j*.108,.292],graphite);
+  }
+  // The closed and open photographs of an earlier family member show a
+  // double bay with different-height chassis and unused shelf space.
+  for(const [y,height,finish] of [
+    [.404,.19,alloy],[.654,.236,steel],[.932,.158,alloy],
+    [1.195,.26,graphite],[1.525,.295,alloy],[1.804,.159,steel],
+  ] as const){
+    box(bays,[.415,height,.435],[.274,y,0],finish,.006);
+    box(bays,[.454,height-.009,.014],[.274,y,.229],finish,.003);
+    for(const x of [.079,.469]){
+      cylinder(bays,.011,.014,[x,y,.242],matte,[Math.PI/2,0,0]);
+    }
+    for(let j=0;j<11;j++)box(bays,[.009,.037,.004],[.159+j*.023,y-height*.27,.238],lining);
+  }
+  for(const y of [.341,.751,1.093,1.464,1.801]){
+    box(bays,[.427,.027,.51],[-.275,y,-.019],alloy,.004);
+  }
+  box(bays,[.443,.109,.035],[-.275,.79,.226],pale,.006);
+  box(bays,[.107,.035,.012],[-.275,.793,.248],lining,.004);
+  for(let j=0;j<4;j++){
+    const x=-.448+j*.096;
+    box(bays,[.073,.188,.222],[x,1.193,.081],j<2?alloy:graphite,.003);
+    box(bays,[.012,.108,.025],[x+.02,1.192,.205],steel,.003);
+  }
+  const fans=assembly(interior,'sv-rack-fans',rackOrigin);
+  box(fans,[.387,.159,.043],[-.273,.467,-.207],matte,.006);
+  for(const x of [-.367,-.183]){
+    cylinder(fans,.057,.011,[x,.467,-.179],lining,[Math.PI/2,0,0]);
+    for(const radius of [.026,.044,.057]){
+      const guard=mesh(fans,new T.TorusGeometry(radius,.002,5,24),[x,.467,-.17],steel);
+      guard.castShadow=false;
+    }
+    for(const angle of [.785,-.785]){
+      const spoke=box(fans,[.004,.109,.004],[x,.467,-.166],steel);
+      spoke.rotation.z=angle;
+    }
+  }
+  const wiring=assembly(interior,'sv-rack-wiring',rackOrigin);
+  for(const [i,y] of [.46,.89,1.275,1.67].entries()){
+    const x=.122+i*.072;
+    box(wiring,[.058,.036,.022],[x,y,-.23],graphite,.003);
+    tube(wiring,[[x,y,-.243],[x,y-.017,-.28],[.462,y-.088,-.298],[.492,.36+i*.035,-.293],[.493,.217,-.254]],.008,graphite);
+  }
+  const interconnect=assembly(fixed,'sv-rack-umbilical');
+  // Endpoint positions are illustrative. Both ends terminate at a visible lower bulkhead.
+  box(interconnect,[.025,.094,.19],[.88,.245,-.92],matte,.006);
+  box(interconnect,[.024,.095,.19],[1.495,.245,-.92],matte,.006);
+  for(const z of [-.978,-.923,-.868]){
+    for(const x of [.901,1.475])cylinder(interconnect,.023,.031,[x,.243,z],alloy,[0,0,Math.PI/2]);
+    tube(interconnect,[[.903,.243,z],[.965,.19,z],[1.05,.072,z-.024],[1.30,.061,z-.035],[1.416,.142,z],[1.476,.243,z]],.012,graphite);
   }
   const vacuum=assembly(service,'sv-vacuum');
   box(vacuum,[.37,.14,.38],[.35,.293,-.70],matte,.016);

@@ -89,7 +89,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     const variant=variantForPart(id);
     if(variant){setPresentation(variant);setMode('exterior');}
     else if(isInterior(id)){setMode((previous)=>previous==='exterior'?'interior':previous);setConcept(true);}
-    else if(isShell(id)||id==='rear-cabinet')setMode('exterior');
+    else if(isShell(id)||id===equipment.externalCabinetId)setMode('exterior');
   }
   function inspect(id:string){select(id);setFocus((value)=>value+1);}
   function overview(){
@@ -242,7 +242,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
                   <button aria-pressed={section!==null} onClick={()=>setSection(section===null?1.38:null)}><ViewerIcon name="slice"/>단면</button>
                 </div>
                 {section!==null&&<label className="section-control">단면 높이<input type="range" aria-label="단면 높이" min=".35" max="2.45" step=".01" value={section} onChange={(event)=>setSection(Number(event.target.value))}/></label>}
-                {selected==='rear-cabinet'&&<button className="cabinet-action" onClick={()=>{setMode(mode==='exterior'?'interior':'exterior');setSection(null);}}><ViewerIcon name="layers" size={14}/>{mode==='exterior'?'캐비닛 내부 보기':'캐비닛 외관 보기'}</button>}
+                {selected===equipment.externalCabinetId&&<button className="cabinet-action" onClick={()=>{setMode(mode==='exterior'?'interior':'exterior');setSection(null);}}><ViewerIcon name="layers" size={14}/>{mode==='exterior'?'캐비닛 내부 보기':'캐비닛 외관 보기'}</button>}
               </div>}
             </div>
           </aside>}

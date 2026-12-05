@@ -6,17 +6,25 @@
 
 ## 출처와 사용 범위
 
+**Operator Workstation Cabinet**은 G6 제조사 설치 사진에 보이는 독립된 낮은 콘솔이다. **External Electronics Rack**은 모델에서 별도로 배치한 높은 전장 랙이다. G6/G7 본체와 전장 랙 사이의 위치 관계를 식별할 수 있는 공개 사진은 이번 조사에서 확보하지 못했다. 본체와 이격된 랙을 대표 설치 구성으로 채택했고, 치수와 방향, 내부 구성은 G2·G3 참고자료에 기반한 개념으로 표시했다.
+
 | ID | 출처 및 위치 | 관찰과 적용 범위 | 배포 조건 |
 |---|---|---|---|
 | SV-2P | Applied Materials, 2018-03-14 G7 출시 자료의 본문 이미지 1. [제조사 원문](https://www.appliedmaterials.com/cn/zh_cn/news-and-media/press-releases/semvision-g7-cn.html) · [EEWorld에 실린 공개 이미지](https://8.eewimg.cn/news/uploadfile/2018/0315/1521082068896443.png) | 제품 사진의 앞면과 우측이 한 화면에 보인다. 두 투명 캐리어, 분리된 흰색 기둥, 돌출 Tray, 긴 상부 띠, 중앙 홈의 표시등, 앞쪽 측면의 창과 통풍구, 뒤쪽의 낮은 이중 패널을 확인했다. 원문은 G7 발표 자료이나 제조사 이미지 파일명에 G6가 들어 있다. 두 링크를 한 이미지 계열로 기록한다. 개별 납품 장비의 구성은 미상이다. | 제조사·게시자 이미지. 개별 자산의 재배포 허가 미확인. 링크와 관찰만 포함. [제조사 이용 조건](https://www.appliedmaterials.com/eu/en/pages/legal-information.html) |
-| SV-G6-F | Applied Materials, Fourth Quarter & Fiscal Year 2013 Earnings Summary. [표지 p.1](https://investors.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1) | 설치 환경에서 설비 앞의 작업자와 워크스테이션, 상부 전면 띠와 밝은 외장이 나타난다. 캡션이 G6를 특정한다. 가림과 원근이 있어 뒤쪽 상세와 길이 산정에서 제외했다. | 제조사 문서. 공개 보고서이며 사진 재배포는 미확인. 링크만 포함. |
-| SV-G7 | Applied Materials, SEMVision G7 Defect Analysis 제품 갤러리 1 Main, 2 Front, 3 Side, 4 Back. [제품 갤러리와 설명](https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-defect-analysis.html) | 갤러리 제목과 공개 이미지 검색으로 전면 세 FOUP 구성을 교차 확인했다. 원본 전체 해상도에 대한 직접 접근이 제한되어 비가시 면과 후면 연결구는 상세 근거에서 제외했다. G7의 전자빔 틸트, 후방산란 전자 영상 및 웨이퍼 가장자리 리뷰는 기능 근거로 사용한다. G7C/G7AP 전용 옵션은 공통 모델 적용 범위 밖이다. | 제조사 이미지. 재배포 허가 미확인. 링크만 포함. |
+| SV-G6-F | Applied Materials, Fourth Quarter & Fiscal Year 2013 Earnings Summary. [표지 p.1](https://ir.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1) | 원본 표지에서 G6 전방 좌측의 낮은 독립 콘솔, 모니터 두 대, 인출 선반, 서랍과 측면 2단 통풍구를 관찰했다. 가려진 부분과 전체 설치 거리, 전장 랙 위치는 식별하기 어렵다. | 제조사 문서. 공개 보고서이며 사진 재배포는 미확인. 링크만 포함. |
+| SV-G7 | Applied Materials, SEMVision G7 Defect Analysis 제품 갤러리 1 Main, 2 Front, 3 Side, 4 Back. [제품 설명](https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-defect-analysis.html) · [Side 원본](https://www.appliedmaterials.com/content/dam/site/prod-tech/semi/img/g7-side.png) · [Back 원본](https://www.appliedmaterials.com/content/dam/site/prod-tech/semi/img/g7-back.png) | Side 원본에서 3 FOUP, 전방 서비스창과 버튼, 낮은 후방 본체의 넓은 도어 두 장, 상부 루버와 후단 표시등을 확인했다. Back 표기의 이미지에는 포트 일부가 왼쪽에 남아 있어 보이는 면은 우측면이다. 분리형 랙 및 진후면 배선은 식별되지 않는다. 전자빔 틸트, 후방산란 전자 영상, 웨이퍼 가장자리 리뷰는 공식 설명을 따랐다. | 제조사 이미지. 재배포 허가 미확인. 링크만 포함. |
 | SV-R | Green Technology Investments, DR-SEM / Defect Review 제품 목록. [G6 항목](https://gt3i.com/defect-review/) · [G4/G6 공용 이미지](https://gt3i.com/wp-content/uploads/2026/01/GTI-SEMVision-G46.webp) | 정면 사시에서 두 포트 중 하나의 Docking Door가 노출되고 다른 쪽에는 캐리어가 있다. 해당 사진은 G4와 G6 항목에 중복 게시됐다. 지지부와 도킹 면의 형태를 비교하는 보조 자료다. 탑의 전면 덮개, 측면 창과 표시등 위치가 SV-2P와 달라 같은 장비로 동일시하지 않았다. | 리퍼비시 업체 공개 자료. 촬영자 및 재배포 허가 미확인. 링크만 포함. |
 | SV-G6 | Applied Materials, G6 출시 보도자료 본문 검출기 문단. [제조사 원문](https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-next-generation-defect-review-and) | 전자빔 결함 리뷰 및 검출기 조립체, 후방산란 전자 수집 기능을 확인했다. 검출기 형상과 축 방향은 미공개다. | 제조사 발표. 기능 요약과 링크만 포함. |
 | SV-W | US11541354B2, Evaluation 1 실험 사례. [공개 특허](https://patents.google.com/patent/US11541354B2/en) | 약 300 mm 실리콘 웨이퍼의 결함을 G6로 조사한 사용 기록이다. 해당 작업물 지름의 근거로 사용했다. FOUP·Stage·외장 치수로 환산하지 않았다. | 자체 서술로 요약. 도면 및 원문 복제 없음. |
 | SV-M | Moov, 판매 매물 151082. [G7 매물](https://moov.co/marketplace/defect-inspection/amat-applied-materials/amat-applied-materials-semvision-g7/f47f9e66f8eb4bdeb51e00b4284820c6) | G7 모델 표기는 있으나 실물 사진은 준비 중이며 구성·웨이퍼 크기는 미기재다. 형상 근거로 사용하지 않았다. | Moov의 게시물. 링크만 포함. |
 
 ## 모듈별 근거 수준
+
+| 추가 출처 | 관찰·적용 범위 | 배포 조건 |
+|---|---|---|
+| SV-G6-450 · [CAE G6 450 매물 9200232, 설치 정면 사진](https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-g6-450/9200232) | 두 캐리어, 표시등, 좌우 전면 패널을 확인했다. 사진 왼쪽의 다른 외함은 명판이나 케이블이 식별되지 않아 전장 랙으로 확정하지 않았다. G6 450 판매 구성에 한정한다. | 판매 사진. 개별 재배포 허가 미확인. 링크만 포함. |
+| SV-G2-R · [GlobalFoundries 매물 271382, Included Auxiliary Equipment](https://www.globalfoundriesusedequipment.com/items/271382/applied%2Bmaterials%2Bsouth%2Beast%2Basia%2Bpte.%2Bltd.w%2Bg2%2C%2B300%2Bmm%2C%2B2011) | G2 매물은 Electronic Rack을 보조 장비로 열거한다. G6/G7 설치 좌표나 호환성은 미확인이다. | 판매자 자료. 사실 요약과 링크만 포함. |
+| SV-G3-R · [Bridge Tronic G3 매물 74346](https://www.bridgetronic.com/products/74346) · [33 닫힌 랙](https://www.bridgetronic.com/cdn/shop/files/Applied-Materials-33.jpg) · [34 열린 랙](https://www.bridgetronic.com/cdn/shop/files/Applied-Materials-34.jpg) · [35 오른쪽 베이](https://www.bridgetronic.com/cdn/shop/files/Applied-Materials-35.jpg) · [38 왼쪽 베이](https://www.bridgetronic.com/cdn/shop/files/Applied-Materials-38.jpg) | 원본 파일명 기준 33·34에서 도어 2장, 매입손잡이 4개, 2열 베이를 확인했다. 35~38에서는 섀시, 선반, 카드 슬롯, 서랍, 배선, 팬과 하부 바퀴를 관찰했다. G3 형상의 참고 자료이며 G6/G7의 동일 부품이나 전기 사양은 미확인이다. | 리셀러 실물 사진. 재배포 허가 미확인. 글로 기술한 관찰과 독자 제작한 모델만 포함. |
 
 같은 Part라도 물리적 존재, 외형, 위치와 동작을 개별 판정했다. 모델에서 사용한 좌표와 크기는 미터 단위의 시각 추정값이다.
 
@@ -31,7 +39,10 @@
 | Load Lock Assembly / Slit Gates and Actuators | 레이아웃 미확인 | 추정 | 추정 | 미확인 | 게이트·압력 순서 미확인 | 개념적 경유 공간 |
 | Electron Optical Column / Electron Detector Assembly | 전자광학 및 검출 기능 확인 | 플랜지·부품 수 추정 | 추정 | 미확인 | 리뷰·후방산란 검출 기능 확인. 기계 동작 미확인 | SV-G6, SV-G7 |
 | Review Chamber / Wafer Review Stage | 특정 구조 미확인 | 추정 | 추정 | 미확인 | 설명용 정지 위치 | SV-W, SV-G6, SV-G7 |
-| Service Module / Support Frame / Vacuum Lines and Pump / Electronics Rack | 특정 구조 미확인 | 추정 | 추정 | 미확인 | 고정 개념 모델 | SV-2P의 외장 범위 내부에 배치 |
+| Service Module / Support Frame / Vacuum Lines and Pump | 특정 구조 미확인 | 추정 | 추정 | 미확인 | 고정 개념 모델 | SV-2P 본체 내부의 지원 설비 |
+| Operator Workstation Cabinet / Dual Operator Displays / Keyboard Tray | G6 확인 | 사진에서 두 화면, 콘솔, 인출 선반과 통풍구 확인 | G6 본체 전방 좌측 확인. 거리·각도 추정 | 미확인 | 선반 이동량·축 미확인 | SV-G6-F p.1. G7 공통 제공 여부 미확인 |
+| External Electronics Rack / Rack Doors and Side Panels / Rack Frame and Casters | G2 보조 랙 확인. G6/G7 사진 독립 식별 미확인 | G3의 도어·손잡이·프레임·바퀴 확인. 해당 세대 적용 추정 | 본체 외부 설치 구성, 본체 우측 방향과 간격은 모델 가정 | 미확인 | 도어 개폐 각도 미확인 | SV-G2-R, SV-G3-R 33·34·38 |
+| Control and Power Bays / Rack Cooling Fans / Rack Wiring Harness / Cabinet Interconnect Bundle | G3 일부 가시 부품 확인. G6/G7 개별 장착 미확인 | G3 두 베이와 섀시·카드 슬롯·팬·일부 배선 관찰. 케이블 경로 추정 | 본체와 분리된 랙 내부. 베이 순서와 양단 접속점 추정 | 미확인 | 전기·냉각 동작 미확인 | SV-G3-R 34–38, SV-G2-R |
 | 300 mm Wafer | G6 실험 사례 확인 | 원판, 노치 방향·두께 추정 | 추정 | 약 300 mm 실험 사례 확인 | 경유·정지·복귀는 개념 | SV-W |
 
 ## 이송과 대조
@@ -41,6 +52,8 @@
 자동 검사에서는 300 mm 원판의 지름, 리뷰 위치 정지, 도킹 위치 복귀를 측정한다. 왕복 경로를 121개 자세로 나누어 웨이퍼가 각 Slit Gate를 지날 때 좌우·상하 개구부 여유가 있는지 확인한다. 로봇의 모든 링크와 내부 장비 간 간섭 실측은 후속 확인 대상이다.
 
 ## 정확도를 높이기 위해 필요한 자료
+
+- G6/G7 본체와 랙이 함께 식별되는 전체 설치 사진, 랙 정면·후면·개방 사진 또는 공개 장비 배치도. 독립 랙과 콘솔의 관계, 외피 형상, 베이 구성과 케이블 경로를 확인할 수 있다.
 
 - 동일 장비임을 확인할 수 있는 G6 또는 G7의 정면·정측면·후면 세트와 공용 외형 치수도. 두 포트·세 포트 변형, 높이 단차, 캐비닛 깊이와 서비스 도어 배치를 확정할 수 있다.
 - 포트 앞의 캐리어 제거 상태와 도어 열린 상태 사진. Docking Platform 비율, Door Plate 주요 형상, 실제 개폐 방향을 좁힐 수 있다.

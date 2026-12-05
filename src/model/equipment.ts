@@ -2,6 +2,7 @@ import type { Group } from 'three';
 import { createMachine, transferStages } from './machine';
 import { parts, partById, sourceLinks, type Part } from './parts';
 import { createSemvision, semvisionParts, semvisionSources, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
+import { createVerity, verityParts, veritySources, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages, verityStageStarts } from './verity';
 
 export type Equipment = {
   id: string;
@@ -19,6 +20,7 @@ export type Equipment = {
   };
   interiorRoots: readonly string[];
   exteriorShellParts: readonly string[];
+  externalCabinetId?: string;
   transferStages: readonly string[];
   stageStarts: readonly number[];
 };
@@ -26,7 +28,7 @@ export type Equipment = {
 export const equipmentCatalog: Equipment[] = [
   {
     id: 'cg6300', manufacturer: 'Hitachi High-Tech', title: 'CG6300', category: 'CD-SEM',
-    parts, partById, sources: sourceLinks, createModel: createMachine,
+    parts, partById, sources: sourceLinks, createModel: createMachine, externalCabinetId:'rear-cabinet',
     hotspots: [
       {id:'load-port-assembly', anchor:[-.84,.89,1.62]},
       {id:'load-lock', anchor:[-.83,2.26,.76]},
@@ -40,8 +42,15 @@ export const equipmentCatalog: Equipment[] = [
   {
     id:'semvision', manufacturer:'Applied Materials', title:'SEMVision G6 / G7', category:'Defect Review SEM',
     parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])), sources:semvisionSources,
-    hotspots:semvisionHotspots, createModel:createSemvision,
+    hotspots:semvisionHotspots, createModel:createSemvision, externalCabinetId:'sv-rack',
     interiorRoots:semvisionInteriorRoots, exteriorShellParts:semvisionExteriorShellParts,
     transferStages:['도킹 위치','픽업','Load Lock','리뷰 위치','복귀'], stageStarts:[0,.15,.35,.54,.69],
+  },
+  {
+    id:'verity', manufacturer:'Applied Materials', title:'VeritySEM II', category:'CD-SEM',
+    parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])), sources:veritySources,
+    hotspots:verityHotspots, createModel:createVerity,
+    interiorRoots:verityInteriorRoots, exteriorShellParts:verityExteriorShellParts,
+    transferStages:verityStages, stageStarts:verityStageStarts,
   },
 ];
