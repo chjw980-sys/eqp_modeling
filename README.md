@@ -15,6 +15,7 @@ Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, �
 - SEMVision의 Electronics Rack은 본체 외부에 독립 모듈로 표시합니다. VeritySEM 6i는 Intel Resale의 300 mm 3포트 이미지를 기준으로 하며 CAE의 세대 미표기 실물 사진으로 도킹부와 서비스 구획을 대조했습니다.
 - 사진별 적용 범위와 재배포 조건을 확인할 수 있습니다. [CG6300 조사](docs/CG6300-P1.md) · [SEMVision 조사](docs/SEMVISION-P1.md) · [VeritySEM 6i 조사](docs/VERITY-P1.md)
 - 데스크톱 조작, GLB 재로딩과 외부 연결 차단 상태의 실행 결과를 기록했습니다. [통합 검증 기록](docs/ONEVIEW-VALIDATION.md)
+- 초기 구현 범위와 공개자료 조사 기준을 확인할 수 있습니다. [개발 계획](docs/01-plan/features/equipment-3d-oneview.plan.md) · [공개자료 조사 기준](docs/01-plan/features/equipment-3d-oneview.research.md)
 
 ## 실행
 
