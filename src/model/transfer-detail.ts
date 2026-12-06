@@ -111,7 +111,13 @@ export function addLoadLockDetails(
     for(const z of [-.078,.062])cylinder(fork,.010,.009,[x,h-.009,z],steel);
   }
   for(const x of [-.107,.107])cylinder(shuttleParts,.010,.381,[x,h-.070,0],steel,true);
+  for(const z of [-.181,.169]){
+    box(shuttleParts,[.252,.032,.032],[0,h-.070,z],dark);
+    for(const x of [-.107,.107])box(shuttleParts,[.033,.128,.034],[x,h-.138,z],steel);
+  }
+  box(shuttleParts,[.258,.027,.057],[0,h-.218,.169],steel);
   box(carriage,[.171,.036,.068],[0,h-.051,.094],dark);
+  box(carriage,[.041,.137,.038],[0,h-.123,.094],steel);
   const drive=group(shuttleParts,'Vacuum Shuttle Drive');
   cylinder(drive,.043,.116,[0,h-.204,.039],steel,true);
   cylinder(drive,.052,.017,[0,h-.204,.104],steel,true);
@@ -119,6 +125,7 @@ export function addLoadLockDetails(
   for(let i=0;i<bellows;i++)cylinder(drive,.031,.004,[0,h-.204,.125+i*.007],dark,true);
   cylinder(drive,.034,.103,[0,h-.204,.265],dark,true);
   box(drive,[.079,.048,.058],[0,h-.224,.292]);
+  const pushRod=cylinder(drive,.010,1,[0,h-.188,0],steel,true);
 
   return function setTransfer(localZ:number,p:number,reveal:boolean){
     const gateOpen=(z:number)=>1-T.MathUtils.smoothstep(Math.abs(localZ-z),.167,.203);
@@ -130,6 +137,9 @@ export function addLoadLockDetails(
     const lowerAtStage=T.MathUtils.smoothstep(p,.51,.54)*(1-T.MathUtils.smoothstep(p,.69,.72));
     const travel=reveal&&deployed?Math.min(0,localZ):0;
     carriage.position.z=Math.max(-.135,travel);
+    const attachment=.094+carriage.position.z;
+    pushRod.position.z=(.17+attachment)/2;
+    pushRod.scale.y=.17-attachment;
     fork.position.z=travel;
     fork.position.y=reveal&&deployed?-.023*lowerAtStage:-.015;
   };
