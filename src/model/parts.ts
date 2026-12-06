@@ -30,11 +30,11 @@ export const parts: Part[] = [
   entry('operator-console', root, 'Operator Console', 'Observed', 'Hitachi 사진에 보이는 이동식 Console입니다. 판매 개별 구성의 기본 포함 여부는 미확인입니다.', 'H-F'),
   entry('wafer-handling', root, 'Wafer Handling Module', 'Mixed', 'FOUP 랜덤 액세스와 웨이퍼 이송 기능이 확인됩니다. 전면 로딩 공간의 상세 배치는 개념 구성입니다.', 'HHT-01','L-A'),
   entry('handling-deck', 'wafer-handling', 'Transfer Deck', 'Concept / Inferred', 'Load Port와 계측 구획 사이에 배치한 이송 데크입니다. 실제 베이스 치수와 체결점은 미확인입니다.', 'L-A'),
-  entry('load-lock', 'wafer-handling', 'Load Lock Assembly', 'Concept / Inferred', '웨이퍼 이송 구간을 설명하기 위한 독립 모듈입니다. 실제 CG6300 개수, 장착 위치, 치수, 밸브 규격은 미확인입니다.', 'HHT-01'),
-  entry('load-lock-body', 'load-lock', 'Load Lock Chamber', 'Concept / Inferred', '상부를 개방해 웨이퍼 통과 위치를 보여주는 개념 컷어웨이입니다.', 'HHT-01'),
-  entry('load-lock-inlet', 'load-lock', 'Atmosphere-side Gate', 'Concept / Inferred', '전면 이송 쪽 개구부와 게이트 구동부의 개념 표현입니다.', 'HHT-01'),
-  entry('load-lock-outlet', 'load-lock', 'Vacuum-side Gate', 'Concept / Inferred', '측정 구획 쪽 개구부와 게이트 구동부의 개념 표현입니다.', 'HHT-01'),
-  entry('load-lock-lift', 'load-lock', 'Wafer Lift and Support Pins', 'Concept / Inferred', '웨이퍼 지지·승강 모듈의 개념 형상입니다.', 'HHT-01'),
+  entry('load-lock', 'wafer-handling', 'Load Lock Assembly', 'Concept / Inferred', 'Hitachi 공개 SEM 실시예를 참고해 대기측 Robot과 진공측 이송부가 웨이퍼를 인계하도록 구성했습니다. CG6300 실물의 개수·배치·규격은 미확인입니다.', 'HT-HANDOFF','REF-SLIT'),
+  entry('load-lock-body', 'load-lock', 'Load Lock Chamber', 'Concept / Inferred', '볼트와 씰이 있는 하우징, 점검창, Vacuum Port를 개념 단면으로 표현했습니다.', 'HT-HANDOFF','REF-SLIT'),
+  entry('load-lock-inlet', 'load-lock', 'Atmosphere-side Gate', 'Concept / Inferred', '300 mm 웨이퍼용 Slit Valve를 참고한 플랜지, 씰과 하강식 게이트입니다. 대기측 인계 시에 열립니다.', 'HT-HANDOFF','REF-SLIT'),
+  entry('load-lock-outlet', 'load-lock', 'Vacuum-side Gate', 'Concept / Inferred', '계측부 방향 슬롯을 개념 구동합니다. 대기측 게이트가 닫힌 뒤 열립니다.', 'HT-HANDOFF','REF-SLIT'),
+  entry('load-lock-lift', 'load-lock', 'Vacuum Transfer Shuttle', 'Concept / Inferred', '평행 가이드와 얇은 지지 Fork로 Load Lock에서 Stage까지 인계합니다. CG6300의 진공측 구동 방식은 미확인입니다.', 'HT-HANDOFF'),
   entry('process-bay', root, 'Process Bay', 'Mixed', '열린 HT044의 프레임, 원통, 플랜지, 케이블의 관찰된 관계를 모델링했습니다. 설치 좌표는 근사입니다.', 'L-S', 'L-P'),
   entry('metrology-frame', 'process-bay', 'Metrology Frame and Baseplate', 'Mixed', '개방 사진에서 보이는 지지 프레임과 평판 외형을 반영했습니다.', 'L-P'),
   entry('instrument-bridge','process-bay','Instrument Support Bridge','Mixed','개방 계측 구획의 수직 지주와 상부 브래킷을 단순화했습니다. 장착물 기능과 좌표는 추정입니다.','HT-BAY','L-P'),
@@ -64,13 +64,16 @@ export const parts: Part[] = [
   entry('wafer-transfer-robot', 'wafer-handling', 'Wafer Transfer Robot', 'Concept / Inferred', '수직 베이스와 겹친 링크의 후보 사진을 바탕으로 구성한 설명용 구동부입니다.', 'L-A'),
   entry('robot-base', 'wafer-transfer-robot', 'Robot Base', 'Concept / Inferred', '원통형 지지부 외형을 사진 후보를 참고해 재구성했습니다.', 'L-A'),
   entry('robot-links', 'wafer-transfer-robot', 'Articulated Links', 'Concept / Inferred', '두 링크와 관절의 개념 모델입니다. 실제 축 수와 작동 범위는 미확인입니다.', 'L-A'),
-  entry('end-effector', 'wafer-transfer-robot', 'Wafer End Effector', 'Concept / Inferred', '웨이퍼를 지지하는 삽입형 말단부를 개념 표현합니다.', 'L-A'),
+  entry('end-effector', 'wafer-transfer-robot', 'Wafer End Effector', 'Concept / Inferred', '회전 Wrist와 얇은 지지 Fork를 구현했습니다. Fork의 형식과 파지는 공급사 비교 자료를 참고한 추정입니다.', 'L-A','REF-ARM'),
   entry('wafer', 'wafer-handling', '300 mm Wafer', 'Mixed', '공개 사양의 지름과 V-Notch를 반영했습니다. 초기 위치와 이동 경로는 개념입니다.', 'HHT-01'),
 ];
 
 export const partById = new Map(parts.map((part) => [part.id, part]));
 const ht044='https://tw.limitekltd.com/resources/uploads/pdf/%28HT044%29%20Hitachi%20CG6300i%20compressed%2002.pdf';
 export const sourceLinks: Record<string, {label: string; url: string}> = {
+  'HT-HANDOFF': {label:'Hitachi 공개특허 US20110153114A1 · 실시예 2 · Load Lock 225',url:'https://patents.google.com/patent/US20110153114A1/en'},
+  'REF-SLIT': {label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
+  'REF-ARM': {label:'JEL · End-Effector 형식 · 공급사 비교',url:'https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14'},
   'H-R': {label:'Hitachi Review · 2016-01/02 p.99 Fig.3',url:'https://www.hitachi-hightech.com/file/jp/pdf/about/corporate/corp_archives/hitachihyoron/2016_01_02_15.pdf#page=2'},
   'HT-FAN': {label:'LIMITEK HT044 사진집 · p.6, 16–18 팬 도어',url:ht044+'#page=6'},
   'HT-IO': {label:'LIMITEK HT044 사진집 · p.18–19 접속부',url:ht044+'#page=19'},

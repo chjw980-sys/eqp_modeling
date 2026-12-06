@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addLoadLockDetails, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type XYZ = [number, number, number];
@@ -9,19 +10,8 @@ function finish(color: number, metalness = 0.05, roughness = 0.52) {
   return new T.MeshStandardMaterial({ color: gray * 0x010101, metalness, roughness });
 }
 export const transferStages = ['도킹 위치', '픽업', 'Load Lock', '측정 위치', '복귀'] as const;
-const points: XYZ[] = [
-  [-0.77, 1.02, 1.39], [-0.77, 1.02, 0.88], [-0.35, 1.02, 0.38],
-  [0.37, 1.02, -0.38], [0.37, 1.02, -0.38], [-0.39, 1.02, 0.42], [-0.77, 1.02, 1.39],
-];
-const times = [0, 0.15, 0.35, 0.54, 0.69, 0.87, 1];
-
-export function transferPose(progress: number) {
-  const p = T.MathUtils.clamp(progress, 0, 1);
-  const i = times.findIndex((time) => time >= p);
-  if (i <= 0) return new T.Vector3(...points[0]);
-  const f = T.MathUtils.smoothstep(p, times[i - 1], times[i]);
-  return new T.Vector3(...points[i - 1]).lerp(new T.Vector3(...points[i]), f);
-}
+const cgHandoff=createHandoffPath([-.77,1.02,1.39],[-.35,1.02,.38],[.37,1.02,-.38]);
+export const transferPose=cgHandoff.pose;
 
 export function createMachine() {
   const root = new T.Group();
@@ -326,27 +316,12 @@ export function createMachine() {
     box(deck,[.092,.12,.48],[x,.49,.64],m.steel);
   }
   const lock=group(handling,'load-lock',-.35,0,.38);
-  lock.rotation.y=-Math.PI/4;
+  lock.rotation.y=cgHandoff.yaw;
   const lockBody=group(lock,'load-lock-body');
-  box(lockBody,[.46,.074,.43],[0,.895,0],m.steel,.02);
-  for(const x of [-.218,.218]) {
-    box(lockBody,[.048,.049,.39],[x,.94,0],m.steel,.013);
-    for(const z of [-.15,.15]) box(lockBody,[.048,.179,.087],[x,1.042,z],m.steel,.01);
-    for(const z of [-.153,.153]) cyl(lockBody,.019,.017,[x,1.137,z],m.gray);
-  }
-  box(lockBody,[.18,.049,.32],[-.15,1.151,0],m.gray,.012);
-  cyl(lockBody,.066,.031,[-.15,1.192,0],m.steel);
-  cyl(lockBody,.044,.005,[-.15,1.210,0],m.glass);
-  for (const [id,z] of [['load-lock-inlet',.23],['load-lock-outlet',-.23]] as const) {
-    const gate=group(lock,id,0,0,z);
-    for(const x of [-.196,.196]) box(gate,[.069,.215,.067],[x,1.007,0],m.gray,.009);
-    for(const y of [.916,1.101]) box(gate,[.419,.045,.067],[0,y,0],m.gray,.009);
-    box(gate,[.227,.068,.085],[0,1.174,0],m.steel,.012);
-  }
-  const lift=group(lock,'load-lock-lift');
-  cyl(lift,.09,.068,[0,.938,0],m.gray);
-  cyl(lift,.15,.012,[0,.979,0],m.dark);
-  for(const [x,z] of [[0,-.10],[-.088,.057],[.088,.057]]) cyl(lift,.012,.035,[x,.998,z],m.steel);
+  const inlet=group(lock,'load-lock-inlet',0,0,gateDistance);
+  const outlet=group(lock,'load-lock-outlet',0,0,-gateDistance);
+  const shuttle=group(lock,'load-lock-lift');
+  const setLoadLock=addLoadLockDetails(lockBody,inlet,outlet,shuttle,1.02,'hitachi');
 
   const cabinet=group(shell,'rear-cabinet',1.91,0,-.64);
   const cabinetShell=group(cabinet,'cabinet-enclosure');
@@ -409,15 +384,7 @@ export function createMachine() {
   const robotBase=group(robot,'robot-base');
   const robotLinks=group(robot,'robot-links');
   const tool=group(robot,'end-effector');
-  const anchor = new T.Vector3(-.10,.96,.40);
-  cyl(robotBase,.124,.22,[-.10,.843,.40],m.gray);
-  cyl(robotBase,.108,.034,[-.10,.961,.40],m.steel);
-  const upper=box(robotLinks,[.102,.039,1],[0,0,0],m.steel,.012);
-  const lower=box(robotLinks,[.082,.033,1],[0,0,0],m.gray,.010);
-  const joint=cyl(robotLinks,.064,.038,[0,0,0],m.steel);
-  const end=group(tool,'end-effector');
-  box(end,[.154,.019,.045],[0,0,-.091],m.steel,.006);
-  for(const x of [-.051,.051]) box(end,[.033,.014,.21],[x,0,.024],m.steel,.005);
+  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.40],'hitachi');
   const waferGroup=group(concept,'wafer');
   const outline=new T.Shape();
   for(let i=0;i<=100;i++){
@@ -428,29 +395,16 @@ export function createMachine() {
   }
   const disk=add(waferGroup,new T.ExtrudeGeometry(outline,{depth:.003,bevelEnabled:false}),m.cyan,[0,0,0],[-Math.PI/2,0,0]);
   disk.castShadow=false;
-  function join(mesh:T.Mesh,a:T.Vector3,b:T.Vector3){
-    mesh.position.copy(a).add(b).multiplyScalar(.5);
-    mesh.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
-    mesh.scale.z=a.distanceTo(b);
-  }
-  function setProgress(p:number, reveal=true){
-    const tip=transferPose(p); waferGroup.position.copy(tip);
+  function setProgress(p:number,reveal=true){
+    const waferPosition=transferPose(p);
+    waferGroup.position.copy(waferPosition);
+    setLoadLock(cgHandoff.localZ(waferPosition),p,reveal);
+    setArm(cgHandoff.atmosphericTarget(p));
     if(movingDoor){
       const open=T.MathUtils.smoothstep(p,0,.038)*(1-T.MathUtils.smoothstep(p,.976,1));
       movingDoor.position.y=reveal?-.39*open:0;
       movingDoor.position.z=reveal?-.15*open:0;
     }
-    const A=anchor.clone().setY(tip.y-.043);
-    const B=tip.clone().setY(A.y);
-    const span=B.clone().sub(A);
-    const d=span.length();
-    const elbow=A.clone().addScaledVector(span,.5);
-    const bend=Math.sqrt(Math.max(.006,.65*.65-d*d/4));
-    if(d>.001)elbow.addScaledVector(new T.Vector3(-span.z,0,span.x),bend/d);
-    join(upper,A,elbow); join(lower,elbow,B);
-    joint.position.copy(elbow);
-    end.position.copy(tip).setY(tip.y-.018);
-    end.rotation.y=lower.rotation.y;
   }
   setProgress(0);
   setPresentation('installed');

@@ -28,3 +28,8 @@
 | CD Metrology Module / Service Bay | 계측 기능은 확인 | 하우징, 플랜지, 컬럼, 케이블 지지부와 배관의 개별 형상·위치는 비교 사진에서 추정했습니다. | 6i 내부 사진과 실측치가 필요합니다. |
 
 같은 6i 호기의 라벨과 전면이 함께 보이는 사진, 왼쪽·후면 정면, FOUP 제거 상태의 도킹부, 개방된 EFEM 및 Rack 설치 사진이 있으면 비율과 위치의 확인 범위를 넓힐 수 있습니다. 배포 ZIP에는 직접 제작한 모델, 문서와 출처 링크를 넣었습니다.
+
+## EFEM Robot 및 Chamber Transfer Slot 보강
+
+- Intel Resale #227884의 Description과 구성표 1쪽에 EFEM 로봇 1대가 명시된다. 6i가 탑재한 Robot의 공급사, 링크·Wrist·Fork 형상과 독립 Load Lock 구성은 확인되지 않았다. 현재 모델은 길이가 고정된 두 링크, 회전 Wrist와 낮은 Fork를 300 mm 공급사 제품과 비교해 만들었다. [Intel Resale #227884](https://www.macquarie.com/at/en/about/company/commodities-and-global-markets/specialised-and-asset-finance/electronics/inventory/semiconductor-fabrication/sem---critical-dimension--cd--measurement/227884.html) · [Milara 300 mm Robot](https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/) · [JEL 14쪽](https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14)
+- 기존 개념 Chamber Transfer Slot에 씰, 플랜지, 체결 볼트와 하부 구동부를 추가했다. 개방 실물 사진과 공급사 카탈로그는 세대 미표기 또는 일반 비교 자료다. 형상과 이송 경로, 설치 위치는 개념 값이다. 판매·공급사 원본은 링크로 인용했다. [CAE #9206102](https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102) · [SMC Slit Valve](https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/)

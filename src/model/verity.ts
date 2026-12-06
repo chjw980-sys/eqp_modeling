@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addTransferFlange, addWaferArm } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Part, EvidenceState } from './parts';
 
@@ -10,6 +11,9 @@ export const veritySources:Record<string,{label:string;url:string}>={
   'V6I-FRONT':{label:'Intel Resale / Macquarie · 6i #227884 · 제품 이미지 2',url:resale+'#product-images'},
   'V-CAE-FRONT':{label:'CAE #9206102 · 사진 1–2 · VeritySEM 세대 미표기',url:cae},
   'V-CAE-BAY':{label:'CAE #9206102 · 사진 3–8, 10–12 · 개방 서비스 구획',url:cae},
+  'V-ARM-REF':{label:'Milara · Equipe Gen2 300 mm 대기측 로봇 · 공급사 비교',url:'https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/'},
+  'V-BLADE-REF':{label:'JEL · End-Effector 형식 · 공급사 비교',url:'https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14'},
+  'V-SLIT-REF':{label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
 };
 const O:EvidenceState='Observed', M:EvidenceState='Mixed', I:EvidenceState='Concept / Inferred';
 function entry(id:string,parent:string|null,label:string,confidence:EvidenceState,note:string,...evidence:string[]):Part {
@@ -40,11 +44,11 @@ export const verityParts:Part[]=[
   entry('v-rack','verity','External Electronics Rack',M,'판매 구성표에 이름이 있는 보조 장치입니다. 독립 캐비닛 위치와 외형은 추정입니다.','V6I-CONFIG'),
   entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.','V6I-CONFIG'),
   entry('v-transfer','verity','Equipment Front End Module',M,'판매 구성표의 EFEM 로봇 1대를 개념 모델로 표현합니다. 작업 범위와 동작 순서는 추정입니다.','V6I-CONFIG'),
-  entry('v-robot','v-transfer','Wafer Transfer Robot',I,'EFEM 로봇 1대의 기능을 나타내는 개념 형상입니다. 구동축과 베이스 설치 위치는 추정입니다.','V6I-CONFIG'),
-  entry('v-arm','v-robot','Articulated Transfer Arm',I,'웨이퍼 이송을 보여주는 개념 링크입니다. 실제 형상과 운동학은 미확인입니다.','V6I-CONFIG'),
-  entry('v-blade','v-robot','Wafer Blade',I,'웨이퍼를 받치는 개념 End Effector입니다.','V6I-CONFIG'),
+  entry('v-robot','v-transfer','Wafer Transfer Robot',I,'6i 구성표에 EFEM 로봇 1대가 명시됩니다. 회전 베이스와 링크는 300 mm 공급사 모델을 참고했습니다. 6i의 로봇 공급사는 미확인입니다.','V6I-CONFIG','V-ARM-REF'),
+  entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.','V-ARM-REF'),
+  entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.','V-BLADE-REF'),
   entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.','V6I-CONFIG'),
-  entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM에서 측정부로 이어지는 개념 개구부입니다. 밸브 및 제어 순서는 미확인입니다.','V6I-CONFIG'),
+  entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM과 측정부 사이 슬롯을 플랜지, 체결 볼트, 씰, 하부 구동부로 표현했습니다. 6i의 독립 Load Lock과 밸브 구성은 미확인입니다.','V6I-CONFIG','V-SLIT-REF'),
   entry('v-metrology','verity','CD Metrology Module',M,'CAE 개방 사진의 넓은 금속 하우징과 수직 컬럼을 비교했습니다. 6i 내부 위치와 치수는 추정입니다.','V6I-CONFIG','V-CAE-BAY'),
   entry('v-housing','v-metrology','Measurement Housing',I,'가로로 긴 하우징과 전면 플랜지는 CAE 사진 3과 6을 참고했습니다. 호기별 구성은 미확인입니다.','V-CAE-BAY'),
   entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.','V-CAE-BAY'),
@@ -195,8 +199,10 @@ export function createVerity(){
   const transfer=group(interior,'v-transfer');
   box(transfer,[1.81,.06,.71],[-.12,.82,.55],alloy,.012);
   const opening=group(transfer,'v-slit',...slot);
-  for(const x of [-.245,.245])box(opening,[.059,.24,.095],[x,0,0],silver,.008);
-  for(const y of [-.084,.084])box(opening,[.43,.066,.095],[0,y,0],silver,.006);
+  opening.rotation.y=-Math.atan2(.40,.60);
+  addTransferFlange(opening,0);
+  box(opening,[.388,.086,.118],[0,-.153,0],band,.012);
+  for(const x of [-.125,.125])cyl(opening,.019,.060,[x,-.078,0],silver);
   const metrology=group(interior,'v-metrology',measurement[0],0,measurement[2]);
   const housing=group(metrology,'v-housing');
   box(housing,[1.17,.456,.72],[0,.701,0],alloy,.028);
@@ -230,28 +236,15 @@ export function createVerity(){
     hose(harness,[[x,.61,-.84],[x+.08,.56,-1],[x+.1,.30,-1.08],[x+.09,.225,-.8],[x-.05,.36,-.72]],.009,i%2?shadow:alloy);
   }
   const robot=group(concept,'v-robot');
-  const pivot=new T.Vector3(-.23,1.013,.53);
-  cyl(robot,.135,.070,[pivot.x,.663,pivot.z],band);cyl(robot,.069,.292,[pivot.x,.855,pivot.z],alloy);
   const arm=group(robot,'v-arm');
-  const linkA=box(arm,[.090,.031,1],[0,0,0],silver,.009);
-  const linkB=box(arm,[.083,.027,1],[0,0,0],alloy,.009);
-  const joint=cyl(arm,.055,.037,[0,0,0],band);
   const blade=group(robot,'v-blade');
-  box(blade,[.151,.009,.210],[0,0,-.030],silver,.004);
+  const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],'verity');
   const wafer=group(concept,'v-wafer');
   cyl(wafer,.15,.002,[0,0,0],silicon);
-  function link(mesh:T.Mesh,start:T.Vector3,end:T.Vector3){
-    mesh.position.copy(start).lerp(end,.5);mesh.scale.z=start.distanceTo(end);mesh.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);
-  }
   function setProgress(value:number){
     const pos=verityTransferPose(value);
     wafer.position.copy(pos);
-    blade.position.copy(pos).y-=.010;
-    const start=pivot.clone().setY(pos.y-.052), tip=pos.clone().setY(start.y);
-    const delta=tip.clone().sub(start), d=delta.length();
-    const elbow=start.clone().lerp(tip,.5);
-    if(d>.0001)elbow.addScaledVector(new T.Vector3(-delta.z,0,delta.x),Math.sqrt(Math.max(0,.65*.65-d*d/4))/d);
-    link(linkA,start,elbow);link(linkB,elbow,tip);joint.position.copy(elbow);blade.rotation.y=linkB.rotation.y;
+    setArm(pos);
   }
   setProgress(0);
   return {root,shell,fixed,interior,concept,setProgress};

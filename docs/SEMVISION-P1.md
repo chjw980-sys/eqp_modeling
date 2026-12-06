@@ -58,3 +58,8 @@
 - 동일 장비임을 확인할 수 있는 G6 또는 G7의 정면·정측면·후면 세트와 공용 외형 치수도. 두 포트·세 포트 변형, 높이 단차, 캐비닛 깊이와 서비스 도어 배치를 확정할 수 있다.
 - 포트 앞의 캐리어 제거 상태와 도어 열린 상태 사진. Docking Platform 비율, Door Plate 주요 형상, 실제 개폐 방향을 좁힐 수 있다.
 - 같은 세대에서 촬영한 공개 내부 전체 사진과 리뷰 구획 근접 사진. Load Lock 수와 방향, Robot의 축과 도달 범위, Detector·Stage·Column의 상대 위치를 확인해야 한다.
+
+## Robot Arm 및 Load Lock 보강
+
+- Semiconductor Spares의 cX용 AA-3499 사진 1에서 원통형 플랜지 하우징, 축과 두 가이드를 확인했다. A-6517 사진 1–3에서 장치 양면, 구동 모터, 벨로즈, 장착판과 배선을 대조했다. 매물 제목의 Wafer Handling Arm은 여기서 내부 선형 구동부의 형상 참고에만 적용했다. 두 매물은 cX 부품이며 G6/G7에 같은 부품이 장착되는지 확인되지 않았다. [AA-3499](https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used) · [A-6517](https://semiconductorspares.com/products/amat-applied-materials-300mm-wafer-handling-arm-amat-semvision-cx-used-working)
+- 300 mm용 Slit Valve의 플랜지와 게이트 형상을 개념 챔버에 적용하고, 대기측 Arm과 선형 Shuttle을 분리했다. 한쪽 Gate가 닫힌 뒤 반대쪽을 여는 애니메이션으로 바꿨다. G6/G7의 실제 Stage와 Gate 위치, 밸브 수, 로봇 링크 규격과 제어 타이밍은 미확인이다. 판매사와 공급사 사진은 링크로 인용했다. [SMC Slit Valve](https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/) · [Milara 300 mm Robot](https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/)

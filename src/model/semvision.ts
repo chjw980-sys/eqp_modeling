@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addLoadLockDetails, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EvidenceState, Part } from './parts';
 
@@ -7,6 +8,10 @@ type Point = [number, number, number];
 const g7 = 'https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-defect-analysis.html';
 const g6 = 'https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-next-generation-defect-review-and';
 export const semvisionSources: Record<string, { label: string; url: string }> = {
+  'SV-CX-SHUTTLE': {label:'Semiconductor Spares · AA-3499 · cX 내부 이송 장치 · 사진 1–4',url:'https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used'},
+  'SV-CX-DRIVE': {label:'Semiconductor Spares · A-6517 · cX 구동부 · 사진 1–3',url:'https://semiconductorspares.com/products/amat-applied-materials-300mm-wafer-handling-arm-amat-semvision-cx-used-working'},
+  'SV-SLIT-REF': {label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
+  'SV-ARM-REF': {label:'Milara · Equipe Gen2 300 mm 대기측 로봇 · 공급사 비교',url:'https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/'},
   'SV-G6': {label:'Applied Materials · G6 발표 / 검출 기능',url:g6},
   'SV-G6-F': {label:'Applied Materials · 2013 Q4 발표 p.1 설치 사진',url:'https://ir.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1'},
   'SV-2P': {label:'Applied Materials · 2018 G7 출시 자료 / 두 포트 전면 사시',url:'https://www.appliedmaterials.com/cn/zh_cn/news-and-media/press-releases/semvision-g7-cn.html'},
@@ -47,10 +52,13 @@ export const semvisionParts: Part[] = [
     ];
   }),
   part('sv-transfer',family,'Wafer Handling Module',concept,'도킹 면과 리뷰 위치를 연결하는 가상 배치입니다. 실제 전달 경로나 처리 시퀀스는 확인되지 않았습니다.','SV-G6','SV-G7'),
-  part('sv-lock','sv-transfer','Load Lock Assembly',concept,'대기측과 진공측 경계를 설명하기 위한 개념 하우징입니다. 실제 챔버 수, 형태, 도어 위치는 미확인입니다.','SV-G7'),
-  part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'경유 위치 양쪽에 개방 슬롯과 액추에이터를 배치했습니다. 실제 제어 동작은 미확인입니다.','SV-G7'),
-  part('sv-robot','sv-transfer','Transfer Robot',concept,'웨이퍼 지지와 전달을 보여주는 회전 베이스와 2절 링크입니다. 실제 축 수와 로봇 제조사는 미확인입니다.','SV-G6'),
-  part('sv-blade','sv-robot','Fork End Effector',concept,'개념 이송에 사용되는 두 갈래 지지부입니다.','SV-G6'),
+  part('sv-lock','sv-transfer','Load Lock Assembly',concept,'cX의 내부 이송 장치 사진을 참고해 잘라 연 챔버, 씰, Vacuum Port와 내부 구동부를 배치했습니다. G6/G7의 챔버와 방향은 미확인입니다.','SV-CX-SHUTTLE','SV-SLIT-REF'),
+  part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'독립된 두 게이트의 개념 구조입니다. 제조사 제어 시퀀스는 미확인입니다.','SV-SLIT-REF'),
+  part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.','SV-SLIT-REF'),
+  part('sv-lock-outlet','sv-lock-gates','Vacuum-side Gate',concept,'리뷰 챔버 쪽 슬롯, 씰과 하강식 게이트입니다.','SV-SLIT-REF'),
+  part('sv-lock-shuttle','sv-lock','Internal Transfer Shuttle',concept,'cX 사진의 원통형 구동부, 벨로즈, 가이드와 장착 플랜지를 참고했습니다. G6/G7의 채택 여부와 설치 방향은 미확인입니다.','SV-CX-SHUTTLE','SV-CX-DRIVE'),
+  part('sv-robot','sv-transfer','Atmospheric Transfer Robot',concept,'300 mm 공급사 로봇을 참고한 원통형 베이스, 길이가 고정된 2절 링크와 Wrist입니다. G6/G7의 제조사, 축과 도달 범위는 미확인입니다.','SV-ARM-REF'),
+  part('sv-blade','sv-robot','Fork End Effector',concept,'두 갈래 지지부와 웨이퍼 밑면 Support Pads입니다. 실제 파지 형식은 미확인입니다.','SV-ARM-REF'),
   part('sv-wafer','sv-transfer','300 mm Wafer',mixed,'G6로 약 300 mm 웨이퍼를 검사한 사용 사례가 있습니다. 현재 모델의 노치 방향, 두께와 이송 궤적은 추정입니다.','SV-W'),
   part('sv-review',family,'Defect Review Module',mixed,'제조사가 발표한 전자빔 결함 리뷰 기능을 나타냅니다. 내부 조립 형태와 좌표는 개념입니다.','SV-G6','SV-G7'),
   part('sv-column','sv-review','Electron Optical Column',mixed,'전자빔 리뷰 기능과 전자광학계의 개념적 관계를 표시했습니다. 전체 단면, 코일 수 및 하우징 치수는 미확인입니다.','SV-G6','SV-G7'),
@@ -78,19 +86,8 @@ export const semvisionHotspots: {id:string;anchor:Point}[]=[
   {id:'sv-rack',anchor:[2.54,1.21,-.28]},
 ];
 
-const stageTimes=[0,.15,.23,.35,.43,.54,.69,.78,.87,.94,1];
-const waferPositions:Point[]=[
-  [-.44,1.015,1.235],[-.44,1.015,.7],[-.44,1.015,.49],[-.23,1.015,.15],
-  [-.02,1.015,-.19],[.27,1.015,-.45],[.27,1.015,-.45],[-.02,1.015,-.19],
-  [-.23,1.015,.15],[-.44,1.015,.49],[-.44,1.015,1.235],
-];
-export function semvisionTransferPose(time:number) {
-  const t=T.MathUtils.clamp(time,0,1);
-  const next=stageTimes.findIndex((step)=>step>=t);
-  if(next===0)return new T.Vector3(...waferPositions[0]);
-  const fraction=T.MathUtils.smoothstep(t,stageTimes[next-1],stageTimes[next]);
-  return new T.Vector3(...waferPositions[next-1]).lerp(new T.Vector3(...waferPositions[next]),fraction);
-}
+const svHandoff=createHandoffPath([-.44,1.015,1.235],[-.23,1.015,.15],[.27,1.015,-.45]);
+export const semvisionTransferPose=svHandoff.pose;
 
 export function createSemvision() {
   const root=new T.Group();
@@ -366,28 +363,15 @@ export function createSemvision() {
   const handling=assembly(interior,'sv-transfer');
   box(handling,[1.25,.045,.442],[-.04,.754,.508],alloy,.008);
   const lock=assembly(handling,'sv-lock',[-.23,0,.15]);
-  lock.rotation.y=-Math.atan2(.21,.34);
-  box(lock,[.445,.084,.342],[0,.903,0],alloy,.016);
-  for(const x of [-.20,.20])box(lock,[.043,.153,.33],[x,1.023,0],steel,.008);
-  box(lock,[.112,.04,.331],[-.162,1.12,0],alloy,.008);
-  for(const x of [-.09,.09])cylinder(lock,.012,.053,[x,.980,0],graphite);
+  lock.rotation.y=svHandoff.yaw;
   const gates=assembly(lock,'sv-lock-gates');
-  for(const z of [-.206,.206]){
-    for(const x of [-.185,.185])box(gates,[.052,.175,.038],[x,1.014,z],matte,.005);
-    box(gates,[.420,.039,.038],[0,1.106,z],steel,.005);
-    box(gates,[.420,.029,.038],[0,.931,z],steel,.005);
-    box(gates,[.116,.06,.051],[-.097,1.156,z],matte,.006);
-  }
+  const inlet=assembly(gates,'sv-lock-inlet',[0,0,gateDistance]);
+  const outlet=assembly(gates,'sv-lock-outlet',[0,0,-gateDistance]);
+  const shuttle=assembly(lock,'sv-lock-shuttle');
+  const setLoadLock=addLoadLockDetails(lock,inlet,outlet,shuttle,1.015,'semvision');
   const robot=assembly(concept,'sv-robot');
-  const shoulder=new T.Vector3(.06,.96,.48);
-  cylinder(robot,.113,.15,[shoulder.x,.857,shoulder.z],matte);
-  cylinder(robot,.092,.037,[shoulder.x,.949,shoulder.z],alloy);
-  const upper=box(robot,[.077,.035,1],[0,0,0],steel,.006);
-  const lower=box(robot,[.062,.029,1],[0,0,0],matte,.006);
-  const elbowDisk=cylinder(robot,.048,.034,[0,0,0],alloy);
   const blade=assembly(robot,'sv-blade');
-  box(blade,[.138,.012,.037],[0,0,-.077],steel,.004);
-  for(const x of [-.053,.053])box(blade,[.028,.011,.17],[x,0,.012],steel,.005);
+  const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],'semvision');
   const wafer=assembly(concept,'sv-wafer');
   const waferOutline=new T.Shape();
   waferOutline.absarc(0,0,.15,.024,Math.PI*2-.024,false);
@@ -395,21 +379,11 @@ export function createSemvision() {
   waferOutline.closePath();
   const waferDisk=mesh(wafer,new T.ExtrudeGeometry(waferOutline,{depth:.003,bevelEnabled:false,curveSegments:64}),[0,-.0015,0],waferFinish);
   waferDisk.rotation.x=-Math.PI/2;
-  function setLink(link:T.Mesh,start:T.Vector3,end:T.Vector3){
-    link.position.copy(start).lerp(end,.5);
-    link.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);
-    link.scale.z=start.distanceTo(end);
-  }
   function setProgress(p:number,reveal=true){
-    const tip=semvisionTransferPose(p);wafer.position.copy(tip);
-    const wrist=tip.clone();wrist.y=shoulder.y;
-    const span=wrist.clone().sub(shoulder);
-    const elbow=shoulder.clone().lerp(wrist,.5);
-    const bend=Math.sqrt(Math.max(0,.54**2-span.lengthSq()/4));
-    elbow.addScaledVector(new T.Vector3(span.z,0,-span.x).normalize(),bend);
-    setLink(upper,shoulder,elbow);setLink(lower,elbow,wrist);
-    elbowDisk.position.copy(elbow);
-    blade.position.copy(tip);blade.position.y-=.009;blade.rotation.y=lower.rotation.y;
+    const waferPosition=semvisionTransferPose(p);
+    wafer.position.copy(waferPosition);
+    setArm(svHandoff.atmosphericTarget(p));
+    setLoadLock(svHandoff.localZ(waferPosition),p,reveal);
     if(movingDoor){
       const opened=T.MathUtils.smoothstep(p,0,.07)*(1-T.MathUtils.smoothstep(p,.945,1));
       movingDoor.position.y=reveal?-.43*opened:0;
