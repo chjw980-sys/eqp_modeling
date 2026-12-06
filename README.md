@@ -5,8 +5,8 @@ Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, �
 ## 현재 구현
 
 - 전면 Load Port 3열, Enclosure, Service Panel, Operator Console, 내부 Process Bay와 SEM Column
-- 원톤 데스크톱 뷰어와 4개 모듈 표시점. 선택 후 확대·격리·단면과 공개 근거를 표시합니다.
-- 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임, 원문 링크
+- 원톤 데스크톱 뷰어와 4개 모듈 표시점. 선택 후 확대·격리·단면과 부품 정보를 표시합니다.
+- 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임
 - 본체 외부에 분리한 Electrical Cabinet과 독립 Load Lock Assembly. Load Lock과 이송 경로는 개념 구성입니다.
 - 설비별 웨이퍼 이송의 재생, 일시정지, 단계 이동과 복귀
 - 세 설비의 조립·분해 슬라이더, 분해 위치를 따라가는 모듈 표시점과 개념 웨이퍼 이송 경로
@@ -32,7 +32,7 @@ npm run build
 npm run package:offline
 ```
 
-`release/Equipment-3D-OneView.html`은 세 설비, 코드와 스타일이 포함된 단일 파일입니다. 같은 폴더에 구성별 정적 GLB, 조사 문서, 라이선스, 무결성 해시가 생성됩니다. `dist/`는 로컬 정적 HTTP로 제공할 수 있습니다. [오프라인 실행 안내](docs/OFFLINE-README.md)
+`release/Equipment-3D-OneView.html`은 세 설비, 코드와 스타일이 포함된 단일 파일입니다. 같은 폴더에 구성별 정적 GLB, 실행 안내, 검증 기록, 라이선스, 무결성 해시가 생성됩니다. `dist/`는 로컬 정적 HTTP로 제공할 수 있습니다. [오프라인 실행 안내](docs/OFFLINE-README.md)
 
 ## 보안·라이선스 경계
 

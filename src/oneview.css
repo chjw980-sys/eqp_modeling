@@ -25,16 +25,13 @@ h1,h2,h3,p {margin:0}
 .oneview {min-width:910px;min-height:545px;height:100dvh;display:grid;grid-template-rows:58px minmax(0,1fr);background:var(--paper)}
 .oneview [hidden] {display:none!important}
 .app-header {display:flex;align-items:center;justify-content:space-between;padding:0 27px 0 23px;border-bottom:1px solid var(--rule);background:#fff}
-.wordmark,.global-actions,.offline-status,.header-info {display:flex;align-items:center}
+.wordmark,.offline-status {display:flex;align-items:center}
 .wordmark {gap:11px}
 .brand-symbol {width:29px;height:29px;border-radius:7px;display:grid;place-items:center;background:#242524;color:#fff}
 .wordmark strong {font-size:18px;font-weight:680;letter-spacing:-.85px}
-.global-actions {gap:19px;color:#50514e;font-size:12px}
+.offline-status {color:#50514e;font-size:12px}
 .offline-status {gap:7px}
 .offline-status i {width:6px;height:6px;border-radius:50%;background:#676862}
-.global-divider {width:1px;height:15px;background:var(--rule)}
-.header-info {padding:6px 0}
-.header-info:hover {color:#000}
 .workspace {display:grid;grid-template-columns:258px minmax(0,1fr);min-height:0}
 .workspace[data-navigator=false] {grid-template-columns:minmax(0,1fr)}
 .navigator {background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0;overflow:hidden}

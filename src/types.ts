@@ -5,15 +5,5 @@ export type Assembly = {
   name: string;
   parentId: string | null;
   confidence: Confidence;
-  evidenceIds: string[];
   description: string;
-};
-
-export type Evidence = {
-  id: string;
-  title: string;
-  publisher: string;
-  url: string;
-  confirms: string;
-  redistribution: 'link-only' | 'allowed';
 };

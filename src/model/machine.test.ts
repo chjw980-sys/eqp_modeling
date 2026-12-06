@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Box3, Object3D, Vector3 } from 'three';
 import { createMachine, transferPose, waferDiameter } from './machine';
-import { parts, partById, sourceLinks } from './parts';
+import { parts, partById } from './parts';
 
 describe('production CG6300 model', () => {
-  it('maps every part and its evidence to a selectable model group', () => {
+  it('maps every part to a selectable model group', () => {
     const {root}=createMachine();
     const groups=new Set<string>();
     root.traverse((node)=>{if(node.userData.componentId)groups.add(node.userData.componentId);});
@@ -20,7 +20,6 @@ describe('production CG6300 model', () => {
       }
       expect(lineage.has('cg6300')).toBe(true);
       if(part.parent)expect(groups.has(part.id),part.label).toBe(true);
-      for(const source of part.evidence)expect(sourceLinks[source],source).toBeDefined();
     }
   });
 

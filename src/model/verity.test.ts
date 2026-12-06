@@ -1,9 +1,9 @@
 import { Box3, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { createVerity, verityHotspots, verityParts, veritySources, verityTransferPose } from './verity';
+import { createVerity, verityHotspots, verityParts, verityTransferPose } from './verity';
 
 describe('VeritySEM 6i 300 mm',()=>{
-  it('maps every part to geometry, public evidence and a tree rooted at VeritySEM',()=>{
+  it('maps every part to geometry and a tree rooted at VeritySEM',()=>{
     const {root}=createVerity();
     const catalog=new Map(verityParts.map(part=>[part.id,part]));
     const ids=new Set<string>();
@@ -17,8 +17,6 @@ describe('VeritySEM 6i 300 mm',()=>{
         current=catalog.get(current.parent)!;seen.add(current.id);
       }
       expect(current.id).toBe('verity');
-      expect(item.evidence.length).toBeGreaterThan(0);
-      for(const source of item.evidence)expect(veritySources[source]?.url).toMatch(/^https:/);
     }
     for(const point of verityHotspots)expect(catalog.has(point.id)).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -71,7 +71,10 @@ const licenses=await Promise.all(names.map(async (name)=>{
   return `## ${name} ${pkg.version}\n\n${await readFile(resolve(repository,'node_modules',name,'LICENSE'),'utf8')}`;
 }));
 await writeFile(resolve(out,'THIRD-PARTY-NOTICES.md'),'# Included runtime licenses\n\n'+licenses.join('\n\n'));
-const documents=['CG6300-P1.md','SEMVISION-P1.md','VERITY-P1.md','OFFLINE-README.md','ONEVIEW-VALIDATION.md'];
+const documents=['OFFLINE-README.md','ONEVIEW-VALIDATION.md'];
+for(const name of ['CG6300-P1.md','SEMVISION-P1.md','VERITY-P1.md']){
+  await rm(resolve(out,name),{force:true});
+}
 for(const name of documents)await writeFile(resolve(out,name),await readFile(resolve(repository,'docs',name)));
 const checks=[viewerName,...models.map(model=>model.name),...documents,'THIRD-PARTY-NOTICES.md'];
 const checksums=await Promise.all(checks.map(async(name)=>`${createHash('sha256').update(await readFile(resolve(out,name))).digest('hex')}  ${name}`));

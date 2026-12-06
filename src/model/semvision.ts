@@ -5,77 +5,59 @@ import type { EvidenceState, Part } from './parts';
 
 const family = 'semvision';
 type Point = [number, number, number];
-const g7 = 'https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-defect-analysis.html';
-const g6 = 'https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-next-generation-defect-review-and';
-export const semvisionSources: Record<string, { label: string; url: string }> = {
-  'SV-MOUNT-REF': {label:'SEM 공개 도면 · Stage Support 614 / Base Frame 601 · 비교',url:'https://patents.google.com/patent/WO2023094088A1/en'},
-  'SV-CX-SHUTTLE': {label:'Semiconductor Spares · AA-3499 · cX 내부 이송 장치 · 사진 1–4',url:'https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used'},
-  'SV-CX-DRIVE': {label:'Semiconductor Spares · A-6517 · cX 구동부 · 사진 1–3',url:'https://semiconductorspares.com/products/amat-applied-materials-300mm-wafer-handling-arm-amat-semvision-cx-used-working'},
-  'SV-SLIT-REF': {label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
-  'SV-ARM-REF': {label:'Milara · Equipe Gen2 300 mm 대기측 로봇 · 공급사 비교',url:'https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/'},
-  'SV-G6': {label:'Applied Materials · G6 발표 / 검출 기능',url:g6},
-  'SV-G6-F': {label:'Applied Materials · 2013 Q4 발표 p.1 설치 사진',url:'https://ir.appliedmaterials.com/static-files/a1da60c2-ab21-4224-b3d3-ff5c084633a7#page=1'},
-  'SV-2P': {label:'Applied Materials · 2018 G7 출시 자료 / 두 포트 전면 사시',url:'https://www.appliedmaterials.com/cn/zh_cn/news-and-media/press-releases/semvision-g7-cn.html'},
-  'SV-G7': {label:'Applied Materials · G7 제품 갤러리와 리뷰 기능',url:g7},
-  'SV-R': {label:'GTI · G6 항목, G4/G6 공용 제품 이미지',url:'https://gt3i.com/defect-review/'},
-  'SV-W': {label:'US11541354B2 · Evaluation 1, G6 사용 사례',url:'https://patents.google.com/patent/US11541354B2/en'},
-  'SV-G2-R': {label:'GlobalFoundries · SEMVision G2 매물 271382 / 보조 Electronic Rack 명시',url:'https://www.globalfoundriesusedequipment.com/items/271382/applied%2Bmaterials%2Bsouth%2Beast%2Basia%2Bpte.%2Bltd.w%2Bg2%2C%2B300%2Bmm%2C%2B2011'},
-  'SV-G3-R': {label:'Bridge Tronic · SEMVision G3 매물 74346 / 사진 33–38 외부 랙 참고',url:'https://www.bridgetronic.com/products/74346'},
-  'SV-G6-450': {label:'CAE · G6 450 매물 9200232 / 설치 정면 사진',url:'https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-g6-450/9200232'},
-};
 const observed: EvidenceState = 'Observed';
 const mixed: EvidenceState = 'Mixed';
 const concept: EvidenceState = 'Concept / Inferred';
-function part(id:string, parent:string|null, label:string, confidence:EvidenceState, note:string, ...evidence:string[]): Part {
-  return {id,parent,label,confidence,note,evidence};
+function part(id:string, parent:string|null, label:string, confidence:EvidenceState, note:string): Part {
+  return {id,parent,label,confidence,note};
 }
 const ports = ['A','B'] as const;
 export const semvisionParts: Part[] = [
-  part(family,null,'SEMVision G6/G7',mixed,'두 포트 외관을 기준으로 한 제품군 공통 모델입니다. G7에는 세 포트 구성도 있습니다. 외부 전장 랙은 별도 설치물로 표현했으며 정확한 위치와 내부 구동은 추정입니다.','SV-2P','SV-G7','SV-G6-F','SV-G3-R'),
-  part('sv-enclosure',family,'System Enclosure',observed,'전면의 높은 타워와 낮은 후방 본체 외함이 이루는 단차를 반영했습니다. 전체 치수와 보이지 않는 면은 추정입니다.','SV-2P','SV-G6-F','SV-G7'),
-  part('sv-fascia','sv-enclosure','Front Fascia',observed,'상부의 수평 밴드, 좌우 패널과 중앙의 세로 홈이 기준 사진에서 보입니다.','SV-2P'),
-  part('sv-side','sv-enclosure','Side Access Doors',mixed,'측면의 큰 분할 도어, 매입 손잡이, 하단 베이스 스커트를 단순화했습니다. 건너편과 후면의 도어 분할은 추정했습니다.','SV-2P','SV-R','SV-G7'),
-  part('sv-service-door','sv-enclosure','Service Access Panel',observed,'전면 타워 측면에 점검창과 힌지, 상부 통풍구가 보입니다.','SV-2P'),
-  part('sv-window','sv-service-door','Inspection Window',observed,'서비스 도어 위쪽의 어두운 모서리 둥근 창입니다.','SV-2P'),
-  part('sv-signal','sv-enclosure','Signal Tower and Stop Buttons',observed,'전면 중앙 홈에 장착된 적층 표시등, 정면 및 측면 정지 버튼을 반영했습니다.','SV-2P'),
-  part('sv-base','sv-enclosure','Base and Leveling Feet',mixed,'후면 캐비닛 하부에 바닥 간격과 받침이 보입니다. 보이지 않는 받침 위치는 추정했습니다.','SV-2P'),
-  part('sv-workstation',family,'Operator Workstation Cabinet',observed,'G6 공식 설치 사진에서 본체 앞쪽의 별도 콘솔 캐비닛, 측면의 두 통풍구와 전면 서랍을 확인했습니다. G7 공통 제공 여부 및 설치 거리는 미확인입니다.','SV-G6-F'),
-  part('sv-displays','sv-workstation','Dual Operator Displays',observed,'G6 콘솔 상단에 나란히 놓인 두 모니터입니다. 화면 내용과 제품 표식은 생략했습니다.','SV-G6-F'),
-  part('sv-keyboard','sv-workstation','Keyboard Tray',observed,'G6 사진에서 콘솔 전면으로 나온 키보드 선반입니다. 이동 거리와 레일 규격은 미확인입니다.','SV-G6-F'),
-  part('sv-load-ports',family,'Load Port Assembly',observed,'선택한 두 포트 구성에는 독립된 받침과 두 캐리어가 있습니다. 3 FOUP 제품 사진은 별도 구성입니다.','SV-2P','SV-R','SV-G7','SV-G6-450'),
+  part(family,null,'SEMVision G6/G7',mixed,'두 포트 외관을 기준으로 한 제품군 공통 모델입니다. G7에는 세 포트 구성도 있습니다. 외부 전장 랙은 별도 설치물로 표현했으며 정확한 위치와 내부 구동은 추정입니다.'),
+  part('sv-enclosure',family,'System Enclosure',observed,'전면의 높은 타워와 낮은 후방 본체 외함이 이루는 단차를 반영했습니다. 전체 치수와 보이지 않는 면은 추정입니다.'),
+  part('sv-fascia','sv-enclosure','Front Fascia',observed,'상부의 수평 밴드, 좌우 패널과 중앙의 세로 홈이 기준 사진에서 보입니다.'),
+  part('sv-side','sv-enclosure','Side Access Doors',mixed,'측면의 큰 분할 도어, 매입 손잡이, 하단 베이스 스커트를 단순화했습니다. 건너편과 후면의 도어 분할은 추정했습니다.'),
+  part('sv-service-door','sv-enclosure','Service Access Panel',observed,'전면 타워 측면에 점검창과 힌지, 상부 통풍구가 보입니다.'),
+  part('sv-window','sv-service-door','Inspection Window',observed,'서비스 도어 위쪽의 어두운 모서리 둥근 창입니다.'),
+  part('sv-signal','sv-enclosure','Signal Tower and Stop Buttons',observed,'전면 중앙 홈에 장착된 적층 표시등, 정면 및 측면 정지 버튼을 반영했습니다.'),
+  part('sv-base','sv-enclosure','Base and Leveling Feet',mixed,'후면 캐비닛 하부에 바닥 간격과 받침이 보입니다. 보이지 않는 받침 위치는 추정했습니다.'),
+  part('sv-workstation',family,'Operator Workstation Cabinet',observed,'G6 공식 설치 사진에서 본체 앞쪽의 별도 콘솔 캐비닛, 측면의 두 통풍구와 전면 서랍을 확인했습니다. G7 공통 제공 여부 및 설치 거리는 미확인입니다.'),
+  part('sv-displays','sv-workstation','Dual Operator Displays',observed,'G6 콘솔 상단에 나란히 놓인 두 모니터입니다. 화면 내용과 제품 표식은 생략했습니다.'),
+  part('sv-keyboard','sv-workstation','Keyboard Tray',observed,'G6 사진에서 콘솔 전면으로 나온 키보드 선반입니다. 이동 거리와 레일 규격은 미확인입니다.'),
+  part('sv-load-ports',family,'Load Port Assembly',observed,'선택한 두 포트 구성에는 독립된 받침과 두 캐리어가 있습니다. 3 FOUP 제품 사진은 별도 구성입니다.'),
   ...ports.flatMap((letter)=>{
     const id='sv-port-'+letter.toLowerCase();
     return [
-      part(id,'sv-load-ports','Load Port '+letter,observed,'독립 기둥과 도킹 면으로 구성된 전면 포트입니다.','SV-2P','SV-R'),
-      part(id+'-tray',id,'Docking Platform',observed,'모서리를 둥글게 처리한 돌출 선반과 전면 삽입부를 반영했습니다.','SV-2P'),
-      part(id+'-door',id,'Docking Door and Status Strip',mixed,'매물·리퍼비시 이미지에서 노출된 포트 면과 가로 표시부를 관찰했습니다. 도어의 구동축과 하강 거리는 추정했습니다.','SV-R','SV-2P'),
-      part(id+'-carrier',id,'FOUP and Slot Guides',mixed,'사진의 투명 캐리어와 내부 슬롯 배열을 근사했습니다. 슬롯 수와 캐리어 공급사 규격은 확인되지 않았습니다.','SV-2P','SV-R'),
+      part(id,'sv-load-ports','Load Port '+letter,observed,'독립 기둥과 도킹 면으로 구성된 전면 포트입니다.'),
+      part(id+'-tray',id,'Docking Platform',observed,'모서리를 둥글게 처리한 돌출 선반과 전면 삽입부를 반영했습니다.'),
+      part(id+'-door',id,'Docking Door and Status Strip',mixed,'매물·리퍼비시 이미지에서 노출된 포트 면과 가로 표시부를 관찰했습니다. 도어의 구동축과 하강 거리는 추정했습니다.'),
+      part(id+'-carrier',id,'FOUP and Slot Guides',mixed,'사진의 투명 캐리어와 내부 슬롯 배열을 근사했습니다. 슬롯 수와 캐리어 공급사 규격은 확인되지 않았습니다.'),
     ];
   }),
-  part('sv-transfer',family,'Wafer Handling Module',concept,'베이스에 연결된 EFEM 데크와 Load Lock에서 리뷰 챔버로 이어지는 플랜지 통로입니다. 치수와 내부 경로는 추정입니다.','SV-G6','SV-CX-SHUTTLE','SV-MOUNT-REF'),
-  part('sv-lock','sv-transfer','Load Lock Assembly',concept,'cX의 내부 이송 장치 사진을 참고해 잘라 연 챔버, 씰, Vacuum Port와 내부 구동부를 배치했습니다. G6/G7의 챔버와 방향은 미확인입니다.','SV-CX-SHUTTLE','SV-SLIT-REF'),
-  part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'독립된 두 게이트의 개념 구조입니다. 제조사 제어 시퀀스는 미확인입니다.','SV-SLIT-REF'),
-  part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.','SV-SLIT-REF'),
-  part('sv-lock-outlet','sv-lock-gates','Vacuum-side Gate',concept,'리뷰 챔버 쪽 슬롯, 씰과 하강식 게이트입니다.','SV-SLIT-REF'),
-  part('sv-lock-shuttle','sv-lock','Internal Transfer Shuttle',concept,'cX 사진의 원통형 구동부, 벨로즈, 가이드와 장착 플랜지를 참고했습니다. G6/G7의 채택 여부와 설치 방향은 미확인입니다.','SV-CX-SHUTTLE','SV-CX-DRIVE'),
-  part('sv-robot','sv-transfer','Atmospheric Transfer Robot',concept,'300 mm 공급사 로봇을 참고한 원통형 베이스, 길이가 고정된 2절 링크와 Wrist입니다. G6/G7의 제조사, 축과 도달 범위는 미확인입니다.','SV-ARM-REF'),
-  part('sv-blade','sv-robot','Fork End Effector',concept,'두 갈래 지지부와 웨이퍼 밑면 Support Pads입니다. 실제 파지 형식은 미확인입니다.','SV-ARM-REF'),
-  part('sv-wafer','sv-transfer','300 mm Wafer',mixed,'G6로 약 300 mm 웨이퍼를 검사한 사용 사례가 있습니다. 현재 모델의 노치 방향, 두께와 이송 궤적은 추정입니다.','SV-W'),
-  part('sv-review',family,'Defect Review Module',mixed,'제조사가 발표한 전자빔 결함 리뷰 기능을 나타냅니다. 내부 조립 형태와 좌표는 개념입니다.','SV-G6','SV-G7'),
-  part('sv-column','sv-review','Electron Optical Column',mixed,'전자빔 리뷰 기능과 전자광학계의 개념적 관계를 표시했습니다. 전체 단면, 코일 수 및 하우징 치수는 미확인입니다.','SV-G6','SV-G7'),
-  part('sv-detector','sv-review','Electron Detector Assembly',mixed,'공개된 후방산란 전자 검출 기능을 표현했습니다. 측면 분기와 배선의 수 및 배치는 개념입니다.','SV-G6','SV-G7'),
-  part('sv-chamber','sv-review','Review Chamber',concept,'Stage를 감싸는 절개형 시각화입니다. 실제 챔버 덮개와 포트 위치는 미확인입니다.','SV-G6','SV-G7'),
-  part('sv-stage','sv-review','Wafer Review Stage',concept,'웨이퍼 아래에 지지 디스크, 가이드 및 캐리지를 표현했습니다. 축 구조와 스트로크는 미확인입니다.','SV-W','SV-G7'),
-  part('sv-services',family,'Service Module',concept,'본체 내부의 설명용 지지 프레임과 진공 계통입니다. 실제 형상과 연결은 미확인입니다.','SV-2P','SV-G7'),
-  part('sv-frame','sv-services','Support Frame',concept,'하부 베이스에 연결된 기둥과 챔버 지지판, 방진 받침을 개념으로 배치했습니다. G6/G7 실제 지지점은 미확인입니다.','SV-2P','SV-MOUNT-REF'),
-  part('sv-vacuum','sv-services','Vacuum Lines and Pump',concept,'주름 배관, 펌프와 플랜지의 개념입니다. 실제 계통도와 연결 규격은 미확인입니다.','SV-G7'),
-  part('sv-rack',family,'External Electronics Rack',concept,'본체와 분리한 전장 랙입니다. G2 매물의 보조 랙 표기와 G3 랙 사진을 참고했습니다. G6/G7의 랙 방향, 이격 거리, 베이 수는 공개 근거로 특정할 수 없습니다.','SV-G2-R','SV-G3-R'),
-  part('sv-rack-doors','sv-rack','Rack Doors and Side Panels',concept,'G3 랙 사진 33·34에 보이는 양쪽 문짝과 네 개의 매입 손잡이를 참고했습니다. G6/G7 도어의 상세 형상은 미확인입니다.','SV-G3-R'),
-  part('sv-rack-frame','sv-rack','Rack Frame and Casters',concept,'본체 베이스와 분리된 수직 프레임, 하부 프레임, 바퀴를 표현했습니다. G3 사진 34·38은 형태 참고 자료입니다.','SV-G3-R'),
-  part('sv-rack-bays','sv-rack','Control and Power Bays',concept,'G3 사진 34–38에서 보이는 두 베이, 높이가 다른 섀시, 카드 슬롯, 서랍과 빈 선반을 반영했습니다. G6/G7의 규격과 설치 순서는 미확인입니다.','SV-G3-R'),
-  part('sv-rack-fans','sv-rack','Rack Cooling Fans',concept,'G3 사진 38의 후면 팬 두 개와 보호망 형태를 참고했습니다. G6/G7의 팬 수와 배치는 추정입니다.','SV-G3-R'),
-  part('sv-rack-wiring','sv-rack','Rack Wiring Harness',concept,'G3 사진 35·38의 모듈 사이 배선을 참고했습니다. 종단, 커넥터 규격과 실제 전원 계통은 미확인입니다.','SV-G3-R'),
-  part('sv-rack-umbilical','sv-rack','Cabinet Interconnect Bundle',concept,'두 구조물 사이의 연결을 설명하는 외부 케이블 묶음입니다. 경로와 양쪽 접속 위치는 추정입니다.','SV-G2-R','SV-G3-R'),
+  part('sv-transfer',family,'Wafer Handling Module',concept,'베이스에 연결된 EFEM 데크와 Load Lock에서 리뷰 챔버로 이어지는 플랜지 통로입니다. 치수와 내부 경로는 추정입니다.'),
+  part('sv-lock','sv-transfer','Load Lock Assembly',concept,'절개형 챔버에 씰, Vacuum Port와 내부 구동부를 배치했습니다. G6/G7의 챔버와 방향은 미확인입니다.'),
+  part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'독립된 두 게이트의 개념 구조입니다. 제조사 제어 시퀀스는 미확인입니다.'),
+  part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.'),
+  part('sv-lock-outlet','sv-lock-gates','Vacuum-side Gate',concept,'리뷰 챔버 쪽 슬롯, 씰과 하강식 게이트입니다.'),
+  part('sv-lock-shuttle','sv-lock','Internal Transfer Shuttle',concept,'원통형 구동부, 벨로즈, 가이드와 장착 플랜지로 구성됩니다. G6/G7의 채택 여부와 설치 방향은 미확인입니다.'),
+  part('sv-robot','sv-transfer','Atmospheric Transfer Robot',concept,'300 mm 공급사 로봇을 참고한 원통형 베이스, 길이가 고정된 2절 링크와 Wrist입니다. G6/G7의 제조사, 축과 도달 범위는 미확인입니다.'),
+  part('sv-blade','sv-robot','Fork End Effector',concept,'두 갈래 지지부와 웨이퍼 밑면 Support Pads입니다. 실제 파지 형식은 미확인입니다.'),
+  part('sv-wafer','sv-transfer','300 mm Wafer',mixed,'G6로 약 300 mm 웨이퍼를 검사한 사용 사례가 있습니다. 현재 모델의 노치 방향, 두께와 이송 궤적은 추정입니다.'),
+  part('sv-review',family,'Defect Review Module',mixed,'제조사가 발표한 전자빔 결함 리뷰 기능을 나타냅니다. 내부 조립 형태와 좌표는 개념입니다.'),
+  part('sv-column','sv-review','Electron Optical Column',mixed,'전자빔 리뷰 기능과 전자광학계의 개념적 관계를 표시했습니다. 전체 단면, 코일 수 및 하우징 치수는 미확인입니다.'),
+  part('sv-detector','sv-review','Electron Detector Assembly',mixed,'공개된 후방산란 전자 검출 기능을 표현했습니다. 측면 분기와 배선의 수 및 배치는 개념입니다.'),
+  part('sv-chamber','sv-review','Review Chamber',concept,'Stage를 감싸는 절개형 시각화입니다. 실제 챔버 덮개와 포트 위치는 미확인입니다.'),
+  part('sv-stage','sv-review','Wafer Review Stage',concept,'웨이퍼 아래에 지지 디스크, 가이드 및 캐리지를 표현했습니다. 축 구조와 스트로크는 미확인입니다.'),
+  part('sv-services',family,'Service Module',concept,'본체 내부의 설명용 지지 프레임과 진공 계통입니다. 실제 형상과 연결은 미확인입니다.'),
+  part('sv-frame','sv-services','Support Frame',concept,'하부 베이스에 연결된 기둥과 챔버 지지판, 방진 받침을 개념으로 배치했습니다. G6/G7 실제 지지점은 미확인입니다.'),
+  part('sv-vacuum','sv-services','Vacuum Lines and Pump',concept,'주름 배관, 펌프와 플랜지의 개념입니다. 실제 계통도와 연결 규격은 미확인입니다.'),
+  part('sv-rack',family,'External Electronics Rack',concept,'본체와 분리한 전장 랙입니다. G6/G7의 랙 방향, 이격 거리, 베이 수는 미확인입니다.'),
+  part('sv-rack-doors','sv-rack','Rack Doors and Side Panels',concept,'여닫이 문 두 개와 매입 손잡이 네 개를 모델링했습니다. G6/G7 도어의 상세 형상은 미확인입니다.'),
+  part('sv-rack-frame','sv-rack','Rack Frame and Casters',concept,'본체 베이스와 분리된 수직 프레임, 하부 프레임, 바퀴를 표현했습니다.'),
+  part('sv-rack-bays','sv-rack','Control and Power Bays',concept,'두 베이에 높이가 다른 섀시, 카드 슬롯, 서랍과 선반을 배치했습니다. G6/G7의 규격과 설치 순서는 미확인입니다.'),
+  part('sv-rack-fans','sv-rack','Rack Cooling Fans',concept,'후면 팬 두 개와 보호망을 모델링했습니다. G6/G7의 팬 수와 배치는 추정입니다.'),
+  part('sv-rack-wiring','sv-rack','Rack Wiring Harness',concept,'전장 모듈 사이를 잇는 배선입니다. 종단, 커넥터 규격과 실제 전원 계통은 미확인입니다.'),
+  part('sv-rack-umbilical','sv-rack','Cabinet Interconnect Bundle',concept,'두 구조물 사이의 연결을 설명하는 외부 케이블 묶음입니다. 경로와 양쪽 접속 위치는 추정입니다.'),
 ];
 
 export const semvisionInteriorRoots=['sv-review','sv-transfer','sv-services','sv-rack-bays','sv-rack-fans','sv-rack-wiring'];

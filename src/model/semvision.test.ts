@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Box3, Mesh, Vector3 } from 'three';
-import { createSemvision, semvisionParts, semvisionSources, semvisionHotspots, semvisionTransferPose, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
+import { createSemvision, semvisionParts, semvisionHotspots, semvisionTransferPose, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
 
 describe('SEMVision representative two-port configuration',()=>{
-  it('assigns every mesh to an English part with a connected evidence trail',()=>{
+  it('assigns every mesh to an English part with a valid parent',()=>{
     const {root}=createSemvision();
     const parts=new Map(semvisionParts.map(part=>[part.id,part]));
     const meshParts=new Set<string>();
@@ -27,7 +27,6 @@ describe('SEMVision representative two-port configuration',()=>{
       }
       expect(ancestry.has('semvision')).toBe(true);
       if(part.parent)expect(root.getObjectByName(part.id),part.id).toBeTruthy();
-      for(const id of part.evidence)expect(semvisionSources[id]).toBeTruthy();
     }
     for(const {id} of semvisionHotspots)expect(parts.has(id)).toBe(true);
     expect(root.getObjectByName('sv-load-ports')!.children.map(port=>port.name)).toEqual(['sv-port-a','sv-port-b']);

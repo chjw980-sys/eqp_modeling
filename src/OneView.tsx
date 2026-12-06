@@ -38,7 +38,6 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   const [spread,setSpread]=useState<number|null>(null);
   const [available,setAvailable]=useState(true);
   const [inspector,setInspector]=useState(false);
-  const [info,setInfo]=useState<'part'|'evidence'>('part');
   const [navigator,setNavigator]=useState(true);
   const [markers,setMarkers]=useState(true);
   const [presentation,setPresentation]=useState<'installed'|'loaded'>('installed');
@@ -81,7 +80,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     ['upper-fascia','foup-a','foup-b','foup-c'].includes(id)?'loaded':
     ['front-mesh','roof-beacon'].includes(id)?'installed':null;
   function select(id:string){
-    setSelected(id);setInfo('part');setInspector(true);setIsolated(false);setSection(null);
+    setSelected(id);setInspector(true);setIsolated(false);setSection(null);
     setMotion(false);setPlaying(false);
     const parents:string[]=[];
     let parent=partById.get(id)?.parent;
@@ -118,9 +117,6 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     setPresentation(next);
     const current=variantForPart(selected);
     if(current&&current!==next)overview();
-  }
-  function showEvidence(){
-    setSelected(root);setIsolated(false);setSection(null);setInspector(true);setInfo('evidence');
   }
   function seekStage(time:number){setPlaying(false);setMode('interior');setConcept(true);seek(time);}
   const stage=equipment.stageStarts.reduce((active,start,index)=>progress>=start?index:active,0);
@@ -165,9 +161,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   return <main className="oneview">
     <header className="app-header">
       <div className="wordmark"><span className="brand-symbol"><ViewerIcon name="layers" size={22}/></span><strong>Equipment 3D OneView</strong></div>
-      <div className="global-actions"><span className="offline-status"><i/>오프라인</span><span className="global-divider"/>
-        <button className="header-info" onClick={showEvidence}><ViewerIcon name="book" size={16}/>출처 목록</button>
-      </div>
+      <span className="offline-status"><i/>오프라인</span>
     </header>
     <div className="workspace" data-navigator={navigator}>
       <aside className="navigator" hidden={!navigator} aria-label="설비 및 부품 탐색">
@@ -206,7 +200,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
             <MachineViewport key={root} equipment={equipment} presentation={presentation} mode={mode} selected={selected} concept={concept} progress={progress}
               playing={playing} spread={spread??0} showTransfer={motion} fit={fit} focus={focus} isolated={isolated} section={section} showHotspots={showHotspots}
               inspect={inspect} available={setAvailable} view={camera} select={select} advance={advance}/>
-            {!available&&<div className="canvas-fallback">WebGL을 사용할 수 없습니다. 왼쪽에서 부품과 공개 근거를 확인할 수 있습니다.</div>}
+            {!available&&<div className="canvas-fallback">WebGL을 사용할 수 없습니다. 왼쪽에서 부품 정보를 확인할 수 있습니다.</div>}
             <div className="stage-top">
               <div className="studio-tools"><button className="icon-button" title={navigator?'탐색 닫기':'부품 탐색'} aria-label={navigator?'탐색 닫기':'부품 탐색'} aria-pressed={navigator} onClick={()=>setNavigator(!navigator)}><ViewerIcon name="panel"/></button>
                 <span className="tool-divider"/><div className="display-switch" aria-label="표시 모드">{modes.map((item)=><button key={item.id} aria-pressed={mode===item.id} onClick={()=>switchMode(item.id)}><ViewerIcon name={item.icon} size={15}/>{item.label}</button>)}</div>
@@ -229,17 +223,9 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
           {inspector&&<aside className="inspector" aria-label="부품 상세">
             <div className="inspector-top"><span>{selected===root?'모델 정보':'선택한 부품'}</span><button className="plain-icon" aria-label="부품 상세 닫기" onClick={()=>{setInspector(false);if(selected!==root)overview();}}><ViewerIcon name="close" size={16}/></button></div>
             <div className="inspector-content"><h2>{activePart.label}</h2>
-              <div className="info-tabs"><button aria-pressed={info==='part'} onClick={()=>setInfo('part')}>부품 정보</button><button aria-pressed={info==='evidence'} onClick={()=>setInfo('evidence')}>공개 근거</button></div>
-              {info==='part'?<>
-                <div className="evidence-state"><span>확인 수준</span><strong>{activePart.confidence}</strong></div>
-                <p className="part-note">{activePart.note}</p>
-                {activePart.parent&&<div className="parent-assembly"><span>상위 구조</span><button onClick={()=>activePart.parent===root?overview():inspect(activePart.parent!)}>{partById.get(activePart.parent)?.label}<ViewerIcon name="chevron" size={13}/></button></div>}
-              </>:<>
-                <p className="source-help">원문은 인터넷 연결 시 열립니다.</p>
-                <ul className="source-list">{(selected===root?Object.keys(equipment.sources):activePart.evidence).map((id)=>{
-                  const source=equipment.sources[id];return source&&<li key={id}><a target="_blank" rel="noreferrer" href={source.url}><span><small>{id}</small>{source.label}</span><ViewerIcon name="link" size={14}/></a></li>;
-                })}</ul>
-              </>}
+              <div className="evidence-state"><span>확인 수준</span><strong>{activePart.confidence}</strong></div>
+              <p className="part-note">{activePart.note}</p>
+              {activePart.parent&&<div className="parent-assembly"><span>상위 구조</span><button onClick={()=>activePart.parent===root?overview():inspect(activePart.parent!)}>{partById.get(activePart.parent)?.label}<ViewerIcon name="chevron" size={13}/></button></div>}
               {selected!==root&&<div className="inspect-tools"><h3>보기 도구</h3>
                 <div className="inspect-grid">
                   <button onClick={()=>setFocus((value)=>value+1)}><ViewerIcon name="focus"/>부품 확대</button>

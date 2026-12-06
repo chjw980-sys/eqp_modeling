@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assemblies, evidence } from './cg6300';
+import { assemblies } from './cg6300';
 
 describe('CG6300 registry', () => {
   it('keeps IDs unique and parent references valid', () => {
@@ -10,11 +10,7 @@ describe('CG6300 registry', () => {
     }
   });
 
-  it('connects every evidence ID and does not redistribute restricted sources', () => {
-    const evidenceIds = new Set(evidence.map((item) => item.id));
-    for (const item of assemblies) {
-      for (const evidenceId of item.evidenceIds) expect(evidenceIds.has(evidenceId)).toBe(true);
-    }
-    expect(evidence.every((item) => item.redistribution === 'link-only')).toBe(true);
+  it('keeps a local description for each assembly', () => {
+    for (const item of assemblies) expect(item.description.trim()).not.toBe('');
   });
 });

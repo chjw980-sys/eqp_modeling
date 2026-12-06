@@ -19,8 +19,6 @@ const paths = {
   pause: <><path d="M8 5v14M16 5v14" strokeWidth="3"/></>,
   reset: <><path d="M4 4v6h6"/><path d="M4 10a8 8 0 1 1 .6 6"/></>,
   info: <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-9v.4"/></>,
-  book: <><path d="M5 3.5h13v17H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 1-2ZM4 17.5h14M8 8h6m-6 3h4"/></>,
-  link: <path d="M14 4h6v6m-.5-5.5L10 14m0-9H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>,
   rotate: <><ellipse cx="12" cy="12" rx="9" ry="5" transform="rotate(-25 12 12)"/><path d="M12 3v3m0 12v3"/></>,
   panel: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></>,
   flow: <><path d="M4 7h14m-3-3 3 3-3 3M20 17H6m3-3-3 3 3 3"/></>,

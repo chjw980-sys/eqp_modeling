@@ -1,9 +1,9 @@
 import type { Group, Vector3 } from 'three';
 import type { ExplosionMove } from './explosion';
 import { createMachine, transferPose, transferStages } from './machine';
-import { parts, partById, sourceLinks, type Part } from './parts';
-import { createSemvision, semvisionTransferPose, semvisionParts, semvisionSources, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
-import { createVerity, verityTransferPose, verityParts, veritySources, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages, verityStageStarts } from './verity';
+import { parts, partById, type Part } from './parts';
+import { createSemvision, semvisionTransferPose, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
+import { createVerity, verityTransferPose, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages, verityStageStarts } from './verity';
 
 export type Equipment = {
   id: string;
@@ -12,7 +12,6 @@ export type Equipment = {
   category: string;
   parts: Part[];
   partById: Map<string, Part>;
-  sources: Record<string,{label: string; url: string}>;
   hotspots: readonly {id: string; anchor: readonly [number,number,number]}[];
   createModel: () => {
     root:Group; shell:Group; fixed:Group; interior:Group; concept:Group;
@@ -32,7 +31,7 @@ export type Equipment = {
 export const equipmentCatalog: Equipment[] = [
   {
     id: 'cg6300', manufacturer: 'Hitachi High-Tech', title: 'CG6300', category: 'CD-SEM',
-    parts, partById, sources: sourceLinks, createModel: createMachine, externalCabinetId:'rear-cabinet',
+    parts, partById, createModel: createMachine, externalCabinetId:'rear-cabinet',
     hotspots: [
       {id:'load-port-assembly', anchor:[-.84,.89,1.62]},
       {id:'load-lock', anchor:[-.83,2.26,.76]},
@@ -63,7 +62,7 @@ export const equipmentCatalog: Equipment[] = [
   },
   {
     id:'semvision', manufacturer:'Applied Materials', title:'SEMVision G6 / G7', category:'Defect Review SEM',
-    parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])), sources:semvisionSources,
+    parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])),
     hotspots:semvisionHotspots, createModel:createSemvision, externalCabinetId:'sv-rack',
     transferPose:semvisionTransferPose,
     waferPartId:'sv-wafer',
@@ -86,7 +85,7 @@ export const equipmentCatalog: Equipment[] = [
   },
   {
     id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',
-    parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])), sources:veritySources,
+    parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])),
     hotspots:verityHotspots, createModel:createVerity,
     transferPose:verityTransferPose,
     waferPartId:'v-wafer',

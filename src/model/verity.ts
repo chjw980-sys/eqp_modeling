@@ -4,61 +4,49 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { Part, EvidenceState } from './parts';
 
 type Point=[number,number,number];
-const resale='https://www.macquarie.com/at/en/about/company/commodities-and-global-markets/specialised-and-asset-finance/electronics/inventory/semiconductor-fabrication/sem---critical-dimension--cd--measurement/227884.html';
-const cae='https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102';
-export const veritySources:Record<string,{label:string;url:string}>={
-  'V-MOUNT-REF':{label:'SEM 공개 도면 · Stage Support 614 / Base Frame 601 · 비교',url:'https://patents.google.com/patent/WO2023094088A1/en'},
-  'V6I-CONFIG':{label:'Intel Resale / Macquarie · 6i #227884 · 구성표 1쪽',url:resale},
-  'V6I-FRONT':{label:'Intel Resale / Macquarie · 6i #227884 · 제품 이미지 2',url:resale+'#product-images'},
-  'V-CAE-FRONT':{label:'CAE #9206102 · 사진 1–2 · VeritySEM 세대 미표기',url:cae},
-  'V-CAE-BAY':{label:'CAE #9206102 · 사진 3–8, 10–12 · 개방 서비스 구획',url:cae},
-  'V-ARM-REF':{label:'Milara · Equipe Gen2 300 mm 대기측 로봇 · 공급사 비교',url:'https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/'},
-  'V-BLADE-REF':{label:'JEL · End-Effector 형식 · 공급사 비교',url:'https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14'},
-  'V-SLIT-REF':{label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
-};
 const O:EvidenceState='Observed', M:EvidenceState='Mixed', I:EvidenceState='Concept / Inferred';
-function entry(id:string,parent:string|null,label:string,confidence:EvidenceState,note:string,...evidence:string[]):Part {
-  return {id,parent,label,confidence,note,evidence};
+function entry(id:string,parent:string|null,label:string,confidence:EvidenceState,note:string):Part {
+  return {id,parent,label,confidence,note};
 }
 const ports=[{id:'a',x:-.64},{id:'b',x:0},{id:'c',x:.64}];
 export const verityParts:Part[]=[
-  entry('verity',null,'VeritySEM 6i',M,'Intel Resale에 6i로 표시된 300 mm 구성과 전면 3포트를 기준으로 했습니다. 세대 미표기 CAE 사진은 개방 형상 비교에 사용했습니다.','V6I-CONFIG','V6I-FRONT','V-CAE-FRONT'),
-  entry('v-shell','verity','System Enclosure',O,'전면 로딩부를 감싼 높은 흰색 본체와 깊은 측면 외장의 형태를 반영했습니다.','V6I-FRONT'),
-  entry('v-face','v-shell','Upper Fascia',O,'전면 상부의 수평 헤더와 포트 위쪽의 평평한 전면 패널을 반영했습니다.','V6I-FRONT','V-CAE-FRONT'),
-  entry('v-side','v-shell','Side Access Doors',M,'오른쪽의 좁은 창 도어와 뒤쪽의 넓은 서비스 도어를 분리했습니다. 왼쪽 패널 상세와 정확한 치수는 추정입니다.','V6I-FRONT','V-CAE-FRONT'),
-  entry('v-window','v-side','Inspection Window',O,'오른쪽 전방 도어에 세로로 긴 주황색 점검창이 보입니다.','V6I-FRONT'),
-  entry('v-rear','v-shell','Rear Service Panels',I,'후면 패널과 통풍부의 배치는 개념입니다.','V-CAE-BAY'),
-  entry('v-base','v-shell','Plinth and Leveling Feet',M,'외장의 검은 하부 받침을 반영했습니다. 레벨링 풋 위치와 개수는 추정입니다.','V6I-FRONT'),
-  entry('v-tower','v-shell','Signal Beacon',O,'전면 왼쪽 가장자리에 세로형 상태 표시등이 있습니다.','V6I-FRONT','V-CAE-FRONT'),
-  entry('v-load','verity','Load Port Assembly',O,'300 mm FOUP 세 개가 전면 각각의 Load Port에 놓입니다.','V6I-FRONT','V-CAE-FRONT'),
+  entry('verity',null,'VeritySEM 6i',M,'300 mm 웨이퍼용 전면 3포트 구성입니다. 내부 일부 형상과 배치는 개념입니다.'),
+  entry('v-shell','verity','System Enclosure',O,'전면 로딩부를 감싼 높은 흰색 본체와 깊은 측면 외장의 형태를 반영했습니다.'),
+  entry('v-face','v-shell','Upper Fascia',O,'전면 상부의 수평 헤더와 포트 위쪽의 평평한 전면 패널을 반영했습니다.'),
+  entry('v-side','v-shell','Side Access Doors',M,'오른쪽의 좁은 창 도어와 뒤쪽의 넓은 서비스 도어를 분리했습니다. 왼쪽 패널 상세와 정확한 치수는 추정입니다.'),
+  entry('v-window','v-side','Inspection Window',O,'오른쪽 전방 도어에 세로로 긴 주황색 점검창이 보입니다.'),
+  entry('v-rear','v-shell','Rear Service Panels',I,'후면 패널과 통풍부의 배치는 개념입니다.'),
+  entry('v-base','v-shell','Plinth and Leveling Feet',M,'외장의 검은 하부 받침을 반영했습니다. 레벨링 풋 위치와 개수는 추정입니다.'),
+  entry('v-tower','v-shell','Signal Beacon',O,'전면 왼쪽 가장자리에 세로형 상태 표시등이 있습니다.'),
+  entry('v-load','verity','Load Port Assembly',O,'300 mm FOUP 세 개가 전면 각각의 Load Port에 놓입니다.'),
   ...ports.flatMap(({id})=>{
     const letter=id.toUpperCase();
     const portId='v-port-'+id;
     return [
-      entry(portId,'v-load','Load Port '+letter,M,'독립 지지대와 앞쪽 도킹 트레이. 트레이의 작은 기구는 CAE 실물 비교를 바탕으로 근사했습니다.','V6I-FRONT','V-CAE-FRONT'),
-      entry('v-door-'+id,portId,'Docking Door '+letter,M,'포트 뒤의 사각 도킹 플레이트와 상단 상태 표시부를 분리했습니다. 개폐 방식은 미확인입니다.','V6I-FRONT','V-CAE-FRONT'),
-      entry('v-foup-'+id,portId,'FOUP '+letter,O,'Intel Resale 구성 이미지의 호박색 캐리어 외형입니다. 내부 랙의 형상과 스펙은 미확인입니다.','V6I-FRONT'),
+      entry(portId,'v-load','Load Port '+letter,M,'독립 지지대와 앞쪽 도킹 트레이. 트레이의 작은 기구는 근사 형상입니다.'),
+      entry('v-door-'+id,portId,'Docking Door '+letter,M,'포트 뒤의 사각 도킹 플레이트와 상단 상태 표시부를 분리했습니다. 개폐 방식은 미확인입니다.'),
+      entry('v-foup-'+id,portId,'FOUP '+letter,O,'호박색 웨이퍼 캐리어입니다. 내부 랙의 형상과 스펙은 미확인입니다.'),
     ];
   }),
-  entry('v-console','verity','Operator Console',M,'판매 구성표에 포함됩니다. 독립 조작대의 형상과 배치는 추정입니다.','V6I-CONFIG'),
-  entry('v-monitor','v-console','Display and Keyboard Tray',I,'Operator Console의 모니터와 입력 선반을 설명용으로 표현했습니다.','V6I-CONFIG'),
-  entry('v-rack','verity','External Electronics Rack',M,'판매 구성표에 이름이 있는 보조 장치입니다. 독립 캐비닛 위치와 외형은 추정입니다.','V6I-CONFIG'),
-  entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.','V6I-CONFIG'),
-  entry('v-transfer','verity','Equipment Front End Module',M,'판매 구성표의 EFEM 로봇 1대를 개념 모델로 표현합니다. 작업 범위와 동작 순서는 추정입니다.','V6I-CONFIG'),
-  entry('v-robot','v-transfer','Wafer Transfer Robot',I,'6i 구성표에 EFEM 로봇 1대가 명시됩니다. 회전 베이스와 링크는 300 mm 공급사 모델을 참고했습니다. 6i의 로봇 공급사는 미확인입니다.','V6I-CONFIG','V-ARM-REF'),
-  entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.','V-ARM-REF'),
-  entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.','V-BLADE-REF'),
-  entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.','V6I-CONFIG'),
-  entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM과 측정부 사이 슬롯을 플랜지, 체결 볼트, 씰, 하부 구동부로 표현했습니다. 6i의 독립 Load Lock과 밸브 구성은 미확인입니다.','V6I-CONFIG','V-SLIT-REF'),
-  entry('v-metrology','verity','CD Metrology Module',M,'CAE 개방 사진의 넓은 금속 하우징과 수직 컬럼을 비교했습니다. 6i 내부 위치와 치수는 추정입니다.','V6I-CONFIG','V-CAE-BAY'),
-  entry('v-housing','v-metrology','Measurement Housing',I,'CAE 사진 3과 6의 가로형 하우징과 플랜지를 비교했습니다. 베이스까지 이어지는 받침과 Column Saddle의 상세 치수는 추정입니다.','V-CAE-BAY','V-MOUNT-REF'),
-  entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.','V-CAE-BAY'),
-  entry('v-column','v-metrology','Electron Column',I,'CAE 사진 4와 8에서 보이는 단차가 있는 수직 실린더를 참고했습니다. 6i의 내부 컬럼 치수는 미확인입니다.','V6I-CONFIG','V-CAE-BAY'),
-  entry('v-stage','v-metrology','Wafer Stage and Chuck',I,'웨이퍼 지지 위치와 이동 가이드를 설명하는 개념 모델입니다.','V6I-CONFIG'),
-  entry('v-services','verity','Service Bay',I,'CAE 개방 사진의 계측 하우징 주변 서비스 구획을 참고했습니다.','V-CAE-BAY'),
-  entry('v-chain','v-services','Cable Carrier',I,'CAE 사진 4의 다관절 케이블 지지부를 참고한 근사 형상입니다.','V-CAE-BAY'),
-  entry('v-lines','v-services','Utilities and Vacuum Lines',I,'CAE 사진 6과 12의 연결부와 굽은 배관을 참고했습니다. 종단과 설치 경로는 추정입니다.','V-CAE-BAY'),
-  entry('v-frame','v-services','Service Frame',I,'금속 하우징 주변 지주와 가로 보를 표현했습니다. Cable Carrier의 브래킷과 배선 종단은 6i 실물의 장착점이 확인되면 조정할 수 있습니다.','V-CAE-BAY','V-MOUNT-REF'),
+  entry('v-console','verity','Operator Console',M,'판매 구성표에 포함됩니다. 독립 조작대의 형상과 배치는 추정입니다.'),
+  entry('v-monitor','v-console','Display and Keyboard Tray',I,'Operator Console의 모니터와 입력 선반을 설명용으로 표현했습니다.'),
+  entry('v-rack','verity','External Electronics Rack',M,'판매 구성표에 이름이 있는 보조 장치입니다. 독립 캐비닛 위치와 외형은 추정입니다.'),
+  entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.'),
+  entry('v-transfer','verity','Equipment Front End Module',M,'판매 구성표의 EFEM 로봇 1대를 개념 모델로 표현합니다. 작업 범위와 동작 순서는 추정입니다.'),
+  entry('v-robot','v-transfer','Wafer Transfer Robot',I,'6i 구성표에 EFEM 로봇 1대가 명시됩니다. 회전 베이스와 링크는 300 mm 공급사 모델을 참고했습니다. 6i의 로봇 공급사는 미확인입니다.'),
+  entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.'),
+  entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.'),
+  entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.'),
+  entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM과 측정부 사이 슬롯을 플랜지, 체결 볼트, 씰, 하부 구동부로 표현했습니다. 6i의 독립 Load Lock과 밸브 구성은 미확인입니다.'),
+  entry('v-metrology','verity','CD Metrology Module',M,'금속 하우징과 수직 컬럼을 모델링했습니다. 6i 내부 위치와 치수는 추정입니다.'),
+  entry('v-housing','v-metrology','Measurement Housing',I,'가로형 하우징과 전면 플랜지를 배치했습니다. 베이스까지 이어지는 받침과 Column Saddle의 상세 치수는 추정입니다.'),
+  entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.'),
+  entry('v-column','v-metrology','Electron Column',I,'단차가 있는 수직 컬럼 형상입니다. 6i의 내부 컬럼 치수는 미확인입니다.'),
+  entry('v-stage','v-metrology','Wafer Stage and Chuck',I,'웨이퍼 지지 위치와 이동 가이드를 설명하는 개념 모델입니다.'),
+  entry('v-services','verity','Service Bay',I,'계측 하우징 주변 배선과 배관을 배치하는 공간입니다.'),
+  entry('v-chain','v-services','Cable Carrier',I,'다관절 케이블 지지부의 근사 형상입니다.'),
+  entry('v-lines','v-services','Utilities and Vacuum Lines',I,'연결부와 굽은 배관을 모델링했습니다. 종단과 설치 경로는 추정입니다.'),
+  entry('v-frame','v-services','Service Frame',I,'금속 하우징 주변 지주와 가로 보를 표현했습니다. Cable Carrier의 브래킷과 배선 종단은 6i 실물의 장착점이 확인되면 조정할 수 있습니다.'),
 ];
 export const verityInteriorRoots=['v-transfer','v-metrology','v-services','v-rack-bay'];
 export const verityExteriorShellParts=[

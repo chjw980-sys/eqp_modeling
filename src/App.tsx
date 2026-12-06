@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Viewer } from './components/Viewer';
-import { assemblies, confidenceLabel, evidence } from './data/cg6300';
+import { assemblies, confidenceLabel } from './data/cg6300';
 import './styles.css';
 
-type ViewMode = 'exterior' | 'cad' | 'evidence';
+type ViewMode = 'exterior' | 'cad';
 
 export default function App() {
   const [selectedId, setSelectedId] = useState('foup-bank');
@@ -14,7 +14,6 @@ export default function App() {
     () => assemblies.find((item) => item.id === selectedId) ?? assemblies[0],
     [selectedId],
   );
-  const selectedEvidence = evidence.filter((item) => selected.evidenceIds.includes(item.id));
 
   return (
     <main className="app-shell">
@@ -57,31 +56,13 @@ export default function App() {
 
         <section className="viewport-panel">
           <div className="view-tabs" aria-label="보기 모드">
-            {(['exterior', 'cad', 'evidence'] as ViewMode[]).map((mode) => (
+            {(['exterior', 'cad'] as ViewMode[]).map((mode) => (
               <button key={mode} className={viewMode === mode ? 'active' : ''} onClick={() => setViewMode(mode)}>
-                {mode === 'exterior' ? '외관' : mode === 'cad' ? 'CAD' : '근거'}
+                {mode === 'exterior' ? '외관' : 'CAD'}
               </button>
             ))}
           </div>
-          {viewMode === 'evidence' ? (
-            <div className="evidence-board">
-              <p className="eyebrow">EVIDENCE VIEW</p>
-              <h2>재배포 대신 출처 연결</h2>
-              <p>제조사 이미지와 PDF는 저장소에 포함하지 않습니다. 아래 공개 출처가 확인하는 범위만 모델 메타데이터에 연결했습니다.</p>
-              <div className="evidence-grid">
-                {evidence.map((item) => (
-                  <article key={item.id}>
-                    <span>{item.id}</span>
-                    <h3>{item.title}</h3>
-                    <p>{item.confirms}</p>
-                    <a href={item.url} target="_blank" rel="noreferrer">공개 원문 열기 ↗</a>
-                  </article>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <Viewer selectedId={selectedId} onSelect={select} isAnimating={isAnimating} cadMode={viewMode === 'cad'} />
-          )}
+          <Viewer selectedId={selectedId} onSelect={select} isAnimating={isAnimating} cadMode={viewMode === 'cad'} />
           <div className="viewport-toolbar">
             <button className={isAnimating ? 'primary active' : 'primary'} onClick={() => setIsAnimating((value) => !value)}>
               {isAnimating ? '■ 이송 정지' : '▶ 개념 이송 재생'}
@@ -99,15 +80,7 @@ export default function App() {
             <dl>
               <div><dt>모델 상태</dt><dd>초기 개념 모델</dd></div>
               <div><dt>제작/정비 사용</dt><dd>금지</dd></div>
-              <div><dt>근거 연결</dt><dd>{selectedEvidence.length}개</dd></div>
             </dl>
-            <h3>연결된 공개 근거</h3>
-            {selectedEvidence.map((item) => (
-              <a className="evidence-link" href={item.url} target="_blank" rel="noreferrer" key={item.id}>
-                <small>{item.id}</small>
-                <span>{item.title}</span>
-              </a>
-            ))}
           </div>
         </aside>
       </section>
