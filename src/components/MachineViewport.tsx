@@ -76,7 +76,8 @@ export function MachineViewport(props: Props) {
     const machine = equipment.createModel();
     scene.add(machine.root);
     const explosion=createExplosion(machine,equipment.explosionMoves);
-    const routePoints=Array.from({length:65},(_,i)=>equipment.transferPose(equipment.stageStarts[3]*i/64).add(new T.Vector3(0,.027,0)));
+    const stagePosition=equipment.stageStarts.at(-2)!;
+    const routePoints=Array.from({length:65},(_,i)=>equipment.transferPose(stagePosition*i/64).add(new T.Vector3(0,.027,0)));
     const route=new T.Line(
       new T.BufferGeometry().setFromPoints(routePoints),
       new T.LineDashedMaterial({color:0xffdc89,dashSize:.070,gapSize:.037,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false}),
@@ -168,8 +169,14 @@ export function MachineViewport(props: Props) {
     resize.observe(node);
 
     const meshes:{mesh:T.Mesh;id:string;normal:T.MeshStandardMaterial}[]=[];
-    const movingParts=new Set<string>();
-    machine.concept.traverse(node=>{if(node.userData.componentId)movingParts.add(node.userData.componentId);});
+    const transferAssemblies=new Set<string>();
+    machine.concept.traverse(node=>{
+      let id:string|null|undefined=node.userData.componentId;
+      while(id&&id!==equipment.id&&!transferAssemblies.has(id)){
+        transferAssemblies.add(id);
+        id=partById.get(id)?.parent;
+      }
+    });
     machine.root.traverse((object)=>{
       if(!(object instanceof T.Mesh)) return;
       let parent:T.Object3D|null=object;
@@ -247,7 +254,7 @@ export function MachineViewport(props: Props) {
       if(state===previousState&&!dirty&&!state.playing){frame=requestAnimationFrame(render);prevTime=time;return;}
       dirty=false;
       if(state.presentation!==previousState?.presentation)machine.setPresentation?.(state.presentation??'installed');
-      const transferActive=state.showTransfer||movingParts.has(state.selected);
+      const transferActive=state.showTransfer||transferAssemblies.has(state.selected);
       const demonstrating=state.showTransfer||state.selected===equipment.waferPartId;
       const spreadChanged=state.spread!==previousState?.spread||transferActive!==prevTransfer;
       if(spreadChanged)explosion.apply(state.spread,transferActive);

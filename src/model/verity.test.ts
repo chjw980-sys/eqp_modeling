@@ -33,8 +33,9 @@ describe('VeritySEM 6i 300 mm',()=>{
     const model=createVerity(), wafer=model.concept.getObjectByName('v-wafer')!;
     const size=new Box3().setFromObject(wafer).getSize(new Vector3());
     expect(size.x).toBeCloseTo(.3,2);expect(size.z).toBeCloseTo(.3,2);
-    const slot=model.interior.getObjectByName('v-slit')!, stage=model.interior.getObjectByName('v-stage')!;
-    expect(verityTransferPose(.35).distanceTo(slot.getWorldPosition(new Vector3()))).toBeCloseTo(0);
+    const lock=model.interior.getObjectByName('v-lock')!, stage=model.interior.getObjectByName('v-stage')!;
+    const handoff=lock.getWorldPosition(new Vector3()).setY(1.065);
+    expect(verityTransferPose(.35).distanceTo(handoff)).toBeCloseTo(0);
     const chuckCenter=stage.getWorldPosition(new Vector3()).setY(1.065);
     expect(verityTransferPose(.54).distanceTo(chuckCenter)).toBeCloseTo(0);
     expect(verityTransferPose(.54).distanceTo(verityTransferPose(.69))).toBeCloseTo(0,12);

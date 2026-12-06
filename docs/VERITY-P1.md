@@ -37,3 +37,7 @@
 ## 내부 지지 및 연결 보강
 
 CAE 세대 미표기 실물의 사진 3·5·10에서 하우징과 하부 지주, 사진 4·12에서 Cable Carrier와 배관 구획을 비교했다. EFEM 데크에 기둥과 로봇 장착 플랜지를 붙이고, 계측 하우징 받침과 Column Saddle, Cable Carrier의 양끝 브래킷, 배선 고정대를 추가했다. 6i의 실제 위치·형상·종단 규격은 미확인이다. 원본 자료는 링크로 인용했다. [CAE 실물 사진](https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102) · [SEM 지지 구조 도면](https://patents.google.com/patent/WO2023094088A1/en)
+
+## EFEM과 독립 진공측 암
+
+6i 판매 구성표는 EFEM 로봇 1대를 명시한다. Load Lock과 챔버 측 독립 암은 사용자 설명을 반영한 개념 모델이다. 이송은 두 암이 Load Lock 지지점에서 교대하도록 구성했다. 실제 밸브 수와 형상, 진공측 이송 방식 및 위치는 미확인이다. 두 이송 영역의 기능 구분을 확인할 때 공개 eBeam 검사 장치의 EFEM Robot Arm 11과 Main Chamber Robot Arm 12를 비교했다. [일반 비교 도면 US20250336696A1](https://patents.google.com/patent/US20250336696A1/en)

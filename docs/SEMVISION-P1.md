@@ -67,3 +67,7 @@
 ## 내부 지지 및 연결 보강
 
 공개 SEM 도면의 Base Frame 601, Vacuum Chamber 602, Stage Support 614를 비교하여 EFEM 하부 기둥, 별도 챔버 지지대, Column Saddle, Detector 브래킷과 이송 플랜지를 보강했다. G3 랙 사진 34–38에서 보이는 수직 레일과 선반을 참고해 선반 고정대, 하부 받침과 팬 장착대를 추가했다. G6/G7 실물의 위치, 배관과 랙 내부 규격은 추정이다. 원본 자료는 링크로 인용했다. [SEM 지지 구조 도면](https://patents.google.com/patent/WO2023094088A1/en) · [SEMVision G3 랙 사진](https://www.bridgetronic.com/products/74346)
+
+## EFEM과 독립 진공측 암
+
+대기측 EFEM 프레임과 암을 Load Lock에서 분리하고, 챔버 방향에 독립 Vacuum Transfer Arm을 모델링했다. 진공측 선형 가이드와 벨로즈는 cX 비교 부품의 개념을 사용한다. G6/G7의 정확한 구동 방식, 축 수와 설치 좌표는 미확인이다. [SEMVision cX 비교 부품](https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used)

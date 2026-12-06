@@ -3,7 +3,8 @@ import type { ExplosionMove } from './explosion';
 import { createMachine, transferPose, transferStages } from './machine';
 import { parts, partById, type Part } from './parts';
 import { createSemvision, semvisionTransferPose, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
-import { createVerity, verityTransferPose, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages, verityStageStarts } from './verity';
+import { createVerity, verityTransferPose, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages } from './verity';
+import { handoffStageStarts } from './transfer-detail';
 
 export type Equipment = {
   id: string;
@@ -34,6 +35,7 @@ export const equipmentCatalog: Equipment[] = [
     parts, partById, createModel: createMachine, externalCabinetId:'rear-cabinet',
     hotspots: [
       {id:'load-port-assembly', anchor:[-.84,.89,1.62]},
+      {id:'efem', anchor:[-.81,1.67,.91]},
       {id:'load-lock', anchor:[-.83,2.26,.76]},
       {id:'process-bay', anchor:[.50,2.28,-.35]},
       {id:'rear-cabinet', anchor:[2.35,1.43,-.33]},
@@ -58,7 +60,7 @@ export const equipmentCatalog: Equipment[] = [
     ],
     interiorRoots: ['process-bay','wafer-handling','service-lines','cabinet-rack','cabinet-connectors','cabinet-fans','cabinet-door-sockets','rack-card-cage'],
     exteriorShellParts: ['enclosure','side-panels','transfer-side-cover','front-mesh','service-panel','cabinet-enclosure','foup-a','foup-b','foup-c','upper-fascia','roof-beacon','signal-tower'],
-    transferStages, stageStarts:[0,.15,.35,.54,.69],
+    transferStages, stageStarts:handoffStageStarts,
   },
   {
     id:'semvision', manufacturer:'Applied Materials', title:'SEMVision G6 / G7', category:'Defect Review SEM',
@@ -81,7 +83,7 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['sv-rack-umbilical'],offset:[.46,.06,-.36]},
     ],
     interiorRoots:semvisionInteriorRoots, exteriorShellParts:semvisionExteriorShellParts,
-    transferStages:['도킹 위치','픽업','Load Lock','리뷰 위치','복귀'], stageStarts:[0,.15,.35,.54,.69],
+    transferStages:['도킹 위치','EFEM 이송','Load Lock','진공측 이송','리뷰 위치','복귀'], stageStarts:handoffStageStarts,
   },
   {
     id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',
@@ -96,6 +98,7 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['v-load','v-door-a','v-door-b','v-door-c'],offset:[0,0,.86],holdDuringTransfer:true},
       {ids:['v-foup-a','v-foup-b','v-foup-c'],offset:[0,.32,1.54]},
       {ids:['v-transfer'],offset:[-.86,.11,.16],holdDuringTransfer:true},
+      {ids:['v-lock'],offset:[-.35,.36,-.03],holdDuringTransfer:true},
       {ids:['v-metrology'],offset:[.65,.24,-.18],holdDuringTransfer:true},
       {ids:['v-services'],offset:[-.28,.08,-.78]},
       {ids:['v-console'],offset:[-.47,0,.20]},
@@ -103,6 +106,6 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['v-rack-bay'],offset:[1,0,-.26]},
     ],
     interiorRoots:verityInteriorRoots, exteriorShellParts:verityExteriorShellParts,
-    transferStages:verityStages, stageStarts:verityStageStarts,
+    transferStages:verityStages, stageStarts:handoffStageStarts,
   },
 ];

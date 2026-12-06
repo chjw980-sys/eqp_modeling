@@ -13,7 +13,7 @@ const meshes=(node:Object3D,ownOnly:boolean)=>{
 };
 describe.each([
   {name:'CG6300',model:createMachine,base:'enclosure',deck:'handling-deck',robot:'robot-base',chamber:'vacuum-chamber',column:'column-stack',wafer:'wafer'},
-  {name:'SEMVision',model:createSemvision,base:'sv-base',deck:'sv-transfer',robot:'sv-robot',chamber:'sv-chamber',column:'sv-column',wafer:'sv-wafer'},
+  {name:'SEMVision',model:createSemvision,base:'sv-base',deck:'sv-efem',robot:'sv-robot',chamber:'sv-chamber',column:'sv-column',wafer:'sv-wafer'},
   {name:'VeritySEM',model:createVerity,base:'v-base',deck:'v-transfer',robot:'v-robot',chamber:'v-housing',column:'v-column',wafer:'v-wafer'},
 ])('$name mechanical support',({model,base,deck,robot,chamber,column,wafer})=>{
   it('connects the robot, transfer deck and metrology hardware to the chassis',()=>{

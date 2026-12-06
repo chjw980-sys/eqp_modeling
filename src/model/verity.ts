@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addTransferBridge, addTransferFlange, addWaferArm } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Part, EvidenceState } from './parts';
 
@@ -32,12 +32,16 @@ export const verityParts:Part[]=[
   entry('v-monitor','v-console','Display and Keyboard Tray',I,'Operator Console의 모니터와 입력 선반을 설명용으로 표현했습니다.'),
   entry('v-rack','verity','External Electronics Rack',M,'판매 구성표에 이름이 있는 보조 장치입니다. 독립 캐비닛 위치와 외형은 추정입니다.'),
   entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.'),
-  entry('v-transfer','verity','Equipment Front End Module',M,'판매 구성표의 EFEM 로봇 1대를 개념 모델로 표현합니다. 작업 범위와 동작 순서는 추정입니다.'),
-  entry('v-robot','v-transfer','Wafer Transfer Robot',I,'6i 구성표에 EFEM 로봇 1대가 명시됩니다. 회전 베이스와 링크는 300 mm 공급사 모델을 참고했습니다. 6i의 로봇 공급사는 미확인입니다.'),
+  entry('v-transfer','verity','Equipment Front End Module (EFEM)',M,'FOUP와 Load Lock 사이의 대기측 모듈입니다. 프레임, 측면 패널과 Fan Filter Unit의 실제 형상은 추정입니다.'),
+  entry('v-robot','v-transfer','EFEM Atmospheric Transfer Arm',I,'6i 구성의 EFEM 로봇을 시각화합니다. 회전 베이스와 링크의 실제 사양은 미확인입니다.'),
   entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.'),
   entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.'),
   entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.'),
-  entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM과 측정부 사이 슬롯을 플랜지, 체결 볼트, 씰, 하부 구동부로 표현했습니다. 6i의 독립 Load Lock과 밸브 구성은 미확인입니다.'),
+  entry('v-lock','verity','Load Lock Assembly',I,'대기측·진공측 암의 인계 위치와 두 개의 격리 게이트를 설명합니다. 6i 실제 챔버와 밸브 규격은 추정입니다.'),
+  entry('v-lock-atm','v-lock','Atmosphere-side Gate',I,'EFEM 방향의 개념 격리 게이트입니다.'),
+  entry('v-slit','v-lock','Vacuum-side Gate and Transfer Slot',I,'측정 챔버 방향의 개념 격리 게이트와 플랜지 통로입니다.'),
+  entry('v-lock-support','v-lock','Load Lock Wafer Support',I,'두 이송 암 사이에서 웨이퍼를 받치는 지지점입니다.'),
+  entry('v-vacuum-arm','verity','Vacuum Transfer Arm',I,'Load Lock에서 계측 위치까지 연결하는 독립 이송 암입니다. 선형 구동 방식과 설치 위치는 추정입니다.'),
   entry('v-metrology','verity','CD Metrology Module',M,'금속 하우징과 수직 컬럼을 모델링했습니다. 6i 내부 위치와 치수는 추정입니다.'),
   entry('v-housing','v-metrology','Measurement Housing',I,'가로형 하우징과 전면 플랜지를 배치했습니다. 베이스까지 이어지는 받침과 Column Saddle의 상세 치수는 추정입니다.'),
   entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.'),
@@ -48,7 +52,7 @@ export const verityParts:Part[]=[
   entry('v-lines','v-services','Utilities and Vacuum Lines',I,'연결부와 굽은 배관을 모델링했습니다. 종단과 설치 경로는 추정입니다.'),
   entry('v-frame','v-services','Service Frame',I,'금속 하우징 주변 지주와 가로 보를 표현했습니다. Cable Carrier의 브래킷과 배선 종단은 6i 실물의 장착점이 확인되면 조정할 수 있습니다.'),
 ];
-export const verityInteriorRoots=['v-transfer','v-metrology','v-services','v-rack-bay'];
+export const verityInteriorRoots=['v-transfer','v-lock','v-vacuum-arm','v-metrology','v-services','v-rack-bay'];
 export const verityExteriorShellParts=[
   'v-shell','v-face','v-side','v-window','v-rear','v-tower','v-rack',
   ...ports.flatMap(({id})=>['v-door-'+id,'v-foup-'+id]),
@@ -56,21 +60,14 @@ export const verityExteriorShellParts=[
 export const verityHotspots:{id:string;anchor:Point}[]=[
   {id:'v-load',anchor:[-.50,.69,1.80]}, {id:'v-metrology',anchor:[.19,2.18,-.47]},
   {id:'v-window',anchor:[1.13,1.65,.76]}, {id:'v-rack',anchor:[1.94,1.60,-.68]},
+  {id:'v-transfer',anchor:[-.63,1.80,.93]},
 ];
-export const verityStages=['Load Port A','픽업','슬롯 통과','CD 측정','복귀'];
-export const verityStageStarts=[0,.15,.35,.54,.69];
+export const verityStages=['Load Port A','EFEM 이송','Load Lock','진공측 이송','CD 측정','복귀'];
 const dock:Point=[ports[0].x,1.065,1.48];
-const handoff:Point=[ports[0].x,1.065,.76];
 const slot:Point=[-.24,1.065,.09];
 const measurement:Point=[.16,1.065,-.51];
-const path=[dock,handoff,slot,measurement,measurement,slot,handoff,dock];
-const times=[0,.15,.35,.54,.69,.82,.92,1];
-export function verityTransferPose(progress:number) {
-  const t=T.MathUtils.clamp(progress,0,1);
-  const k=times.findIndex(x=>x>=t);
-  if(k<=0)return new T.Vector3(...path[0]);
-  return new T.Vector3(...path[k-1]).lerp(new T.Vector3(...path[k]),T.MathUtils.smoothstep(t,times[k-1],times[k]));
-}
+const verityHandoff=createHandoffPath(dock,slot,measurement);
+export const verityTransferPose=verityHandoff.pose;
 
 export function createVerity(){
   const root=new T.Group();
@@ -193,6 +190,7 @@ export function createVerity(){
 
   const transfer=group(interior,'v-transfer');
   box(transfer,[1.81,.06,.71],[-.12,.82,.55],alloy,.012);
+  addEfemEnclosure(transfer,1.67,-.12,.85,.876,.230);
   const pedestal=new T.Group();pedestal.name='EFEM Pedestal';transfer.add(pedestal);
   for(const x of [-.94,.72])for(const z of [.30,.79]){
     box(pedestal,[.065,.622,.069],[x,.475,z],alloy,.006);
@@ -200,14 +198,14 @@ export function createVerity(){
     box(pedestal,[.122,.052,.128],[x,.781,z],band,.006);
   }
   for(const z of [.31,.789])box(pedestal,[1.74,.061,.10],[-.11,.768,z],alloy,.006);
-  const opening=group(transfer,'v-slit',...slot);
-  opening.rotation.y=-Math.atan2(.40,.60);
-  addTransferFlange(opening,0);
-  box(opening,[.388,.086,.118],[0,-.153,0],band,.012);
-  for(const x of [-.125,.125])cyl(opening,.019,.060,[x,-.078,0],silver);
-  box(opening,[.473,.055,.295],[0,-.225,.047],alloy,.007);
-  for(const x of [-.209,.209])box(opening,[.048,.168,.112],[x,-.131,.012],alloy,.007);
-  addTransferBridge(opening,0,-.024,-.307);
+  const lock=group(interior,'v-lock',slot[0],0,slot[2]);
+  lock.rotation.y=verityHandoff.yaw;
+  const inlet=group(lock,'v-lock-atm',0,0,gateDistance);
+  const outlet=group(lock,'v-slit',0,0,-gateDistance);
+  const support=group(lock,'v-lock-support');
+  const setLoadLock=addLoadLockDetails(lock,inlet,outlet,support,slot[1],'verity');
+  box(lock,[.49,.087,.333],[0,.867,.089],alloy,.009);
+  addTransferBridge(lock,slot[1],-.243,-.350);
   const metrology=group(interior,'v-metrology',measurement[0],0,measurement[2]);
   const housing=group(metrology,'v-housing');
   const cradle=new T.Group();cradle.name='Chamber Cradle';housing.add(cradle);
@@ -264,13 +262,18 @@ export function createVerity(){
   const arm=group(robot,'v-arm');
   const blade=group(robot,'v-blade');
   const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],.85,'verity');
+  const vacuumArm=group(concept,'v-vacuum-arm',slot[0],0,slot[2]);
+  vacuumArm.rotation.y=verityHandoff.yaw;
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,slot[1],verityHandoff.travel,'verity');
   const wafer=group(concept,'v-wafer');
   cyl(wafer,.15,.002,[0,0,0],silicon);
-  function setProgress(value:number,_reveal=true,demonstrating=true){
+  function setProgress(value:number,reveal=true,demonstrating=true){
     const pos=verityTransferPose(value);
     wafer.position.copy(pos);
     wafer.visible=demonstrating;
-    setArm(demonstrating?pos:new T.Vector3(-.55,1.065,.751));
+    setArm(demonstrating?verityHandoff.atmosphericTarget(value):new T.Vector3(-.55,1.065,.751));
+    setLoadLock(verityHandoff.localZ(pos),value,reveal&&demonstrating);
+    setVacuumArm(verityHandoff.vacuumTarget(demonstrating?value:0));
   }
   setProgress(0);
   return {root,shell,fixed,interior,concept,setProgress};

@@ -31,7 +31,8 @@ function cylinder(parent:T.Group,r:number,height:number,position:Point,material=
   return mesh;
 }
 
-const handoffTimes=[0,.14,.24,.35,.40,.46,.54,.69,.78,.87,.90,.94,.97,1];
+export const handoffStageStarts=[0,.15,.35,.46,.54,.69] as const;
+const handoffTimes=[0,.14,.24,.35,.43,.46,.54,.69,.78,.87,.915,.945,.97,1];
 export function createHandoffPath(dock:Point,center:Point,stage:Point){
   const lock=new T.Vector3(...center);
   const direction=lock.clone().sub(new T.Vector3(...stage)).setY(0).normalize();
@@ -41,21 +42,63 @@ export function createHandoffPath(dock:Point,center:Point,stage:Point){
   const scan=new T.Vector3(...stage);
   const load=new T.Vector3(...dock);
   const stops=[load,approach,front,lock,lock,rear,scan,scan,rear,lock,lock,front,approach,load];
+  const localZ=(position:T.Vector3)=>position.clone().sub(lock).dot(direction);
+  const smooth=(t:number,from:number,to:number)=>T.MathUtils.smoothstep(t,from,to);
+  const parkZ=localZ(scan)*.70;
+  function pose(progress:number){
+    const t=T.MathUtils.clamp(progress,0,1);
+    const i=handoffTimes.findIndex(stop=>stop>=t);
+    if(i<=0)return stops[0].clone();
+    return stops[i-1].clone().lerp(stops[i],smooth(t,handoffTimes[i-1],handoffTimes[i]));
+  }
   return {
     yaw:Math.atan2(direction.x,direction.z),
-    localZ:(position:T.Vector3)=>position.clone().sub(lock).dot(direction),
-    pose(progress:number){
-      const t=T.MathUtils.clamp(progress,0,1);
-      const i=handoffTimes.findIndex(stop=>stop>=t);
-      if(i<=0)return stops[0].clone();
-      return stops[i-1].clone().lerp(stops[i],T.MathUtils.smoothstep(t,handoffTimes[i-1],handoffTimes[i]));
-    },
+    localZ,pose,travel:-localZ(scan),
     atmosphericTarget(progress:number){
-      const parked=T.MathUtils.smoothstep(progress,.35,.40)*(1-T.MathUtils.smoothstep(progress,.87,.90));
-      const handingOff=progress>=.35&&progress<=.90;
-      return handingOff?lock.clone().lerp(approach,parked):this.pose(progress);
+      if(progress<.35||progress>.915)return pose(progress);
+      const parked=smooth(progress,.35,.40)*(1-smooth(progress,.895,.915));
+      const target=lock.clone().lerp(approach,parked);
+      target.y-=.02*parked;
+      return target;
+    },
+    vacuumTarget(progress:number){
+      if(progress<.405||progress>.888)return {z:parkZ,drop:.025};
+      if(progress<.43){
+        const reach=smooth(progress,.411,.43);
+        return {z:T.MathUtils.lerp(parkZ,0,reach),drop:.025*(1-reach)};
+      }
+      if(progress<.54||progress>.69)return progress<=.87
+        ?{z:localZ(pose(progress)),drop:0}
+        :{z:T.MathUtils.lerp(0,parkZ,smooth(progress,.87,.888)),drop:.025*smooth(progress,.87,.876)};
+      const retracted=smooth(progress,.54,.59)*(1-smooth(progress,.644,.69));
+      const lowered=smooth(progress,.54,.556)*(1-smooth(progress,.678,.69));
+      return {z:T.MathUtils.lerp(localZ(scan),parkZ,retracted),drop:.025*lowered};
     },
   };
+}
+
+export function addEfemEnclosure(parent:T.Group,width:number,x:number,deckY:number,front:number,back:number){
+  const frame=group(parent,'EFEM Frame');
+  const top=deckY+.83;
+  const centerZ=(front+back)/2;
+  const depth=front-back;
+  const window=new T.MeshStandardMaterial({color:0x9bb5b6,transparent:true,opacity:.21,depthWrite:false,roughness:.25});
+  for(const side of [-1,1]){
+    const sideX=x+side*width/2;
+    for(const z of [back,front]){
+      box(frame,[.035,.854,.035],[sideX,(deckY+top)/2,z],steel);
+      box(frame,[.072,.018,.067],[sideX,deckY+.004,z],dark);
+    }
+    box(frame,[.039,.035,depth],[sideX,top,centerZ]);
+    box(frame,[.024,.035,depth],[sideX,deckY+.078,centerZ]);
+    box(frame,[.011,.665,depth-.048],[sideX,deckY+.438,centerZ],window);
+  }
+  for(const z of [back,front])box(frame,[width+.04,.043,.041],[x,top,z],steel);
+  for(const offset of [-.26,.26])box(frame,[.038,.026,depth],[x+width*offset,top+.012,centerZ],steel);
+  const filter=group(parent,'Fan Filter Unit');
+  box(filter,[width*.64,.106,.245],[x,top+.061,back+.185],dark);
+  box(filter,[width*.60,.02,.222],[x,top+.008,back+.185]);
+  for(let i=0;i<12;i++)box(filter,[.022,.008,.175],[x+width*.043*(i-5.5),top-.003,back+.185],seal);
 }
 
 export function addTransferFlange(node:T.Group,height:number){
@@ -72,7 +115,7 @@ export function addTransferFlange(node:T.Group,height:number){
 }
 
 export function addLoadLockDetails(
-  body:T.Group, inlet:T.Group, outlet:T.Group, shuttleParts:T.Group, height:number, style:'hitachi'|'semvision',
+  body:T.Group, inlet:T.Group, outlet:T.Group, support:T.Group, height:number, style:'hitachi'|'semvision'|'verity',
 ){
   const h=height;
   box(body,[.48,.044,.426],[0,h-.106,0]);
@@ -103,45 +146,54 @@ export function addLoadLockDetails(
   const outer=addGate(inlet,'Atmosphere Gate Plate');
   const inner=addGate(outlet,'Vacuum Gate Plate');
 
-  const carriage=group(shuttleParts,'Linear Shuttle Carriage');
-  const fork=group(shuttleParts,'Shuttle Wafer Fork');
-  box(fork,[.157,.007,.039],[0,h-.017,.087],ceramic);
-  for(const x of [-.066,.066]){
-    box(fork,[.022,.008,.219],[x,h-.017,0],ceramic);
-    for(const z of [-.078,.062])cylinder(fork,.010,.009,[x,h-.009,z],steel);
+  box(support,[.252,.037,.235],[0,h-.068,0],steel);
+  for(const [x,z] of [[-.106,.072],[.106,.072],[0,-.102]]){
+    cylinder(support,.011,.052,[x,h-.035,z],steel);
+    cylinder(support,.013,.008,[x,h-.006,z],ceramic);
   }
-  for(const x of [-.107,.107])cylinder(shuttleParts,.010,.381,[x,h-.070,0],steel,true);
-  for(const z of [-.181,.169]){
-    box(shuttleParts,[.252,.032,.032],[0,h-.070,z],dark);
-    for(const x of [-.107,.107])box(shuttleParts,[.033,.128,.034],[x,h-.138,z],steel);
-  }
-  box(shuttleParts,[.258,.027,.057],[0,h-.218,.169],steel);
-  box(carriage,[.171,.036,.068],[0,h-.051,.094],dark);
-  box(carriage,[.041,.137,.038],[0,h-.123,.094],steel);
-  const drive=group(shuttleParts,'Vacuum Shuttle Drive');
-  cylinder(drive,.043,.116,[0,h-.204,.039],steel,true);
-  cylinder(drive,.052,.017,[0,h-.204,.104],steel,true);
-  const bellows=style==='semvision'?12:7;
-  for(let i=0;i<bellows;i++)cylinder(drive,.031,.004,[0,h-.204,.125+i*.007],dark,true);
-  cylinder(drive,.034,.103,[0,h-.204,.265],dark,true);
-  box(drive,[.079,.048,.058],[0,h-.224,.292]);
-  const pushRod=cylinder(drive,.010,1,[0,h-.188,0],steel,true);
 
   return function setTransfer(localZ:number,p:number,reveal:boolean){
     const gateOpen=(z:number)=>1-T.MathUtils.smoothstep(Math.abs(localZ-z),.167,.203);
     const handoffFromAtmosphere=(1-T.MathUtils.smoothstep(p,.378,.40))*T.MathUtils.smoothstep(p,.29,.31);
-    const handoffToAtmosphere=T.MathUtils.smoothstep(p,.873,.889)*(1-T.MathUtils.smoothstep(p,.94,.96));
+    const handoffToAtmosphere=T.MathUtils.smoothstep(p,.895,.906)*(1-T.MathUtils.smoothstep(p,.945,.964));
+    const handoffFromVacuum=T.MathUtils.smoothstep(p,.403,.415)*(1-T.MathUtils.smoothstep(p,.455,.476));
+    const handoffToVacuum=T.MathUtils.smoothstep(p,.831,.853)*(1-T.MathUtils.smoothstep(p,.881,.893));
     outer.position.y=reveal?-.121*Math.max(gateOpen(gateDistance),handoffFromAtmosphere,handoffToAtmosphere):0;
-    inner.position.y=reveal?-.121*gateOpen(-gateDistance):0;
-    const deployed=p>=.35&&p<=.90;
-    const lowerAtStage=T.MathUtils.smoothstep(p,.51,.54)*(1-T.MathUtils.smoothstep(p,.69,.72));
-    const travel=reveal&&deployed?Math.min(0,localZ):0;
-    carriage.position.z=Math.max(-.135,travel);
-    const attachment=.094+carriage.position.z;
-    pushRod.position.z=(.17+attachment)/2;
-    pushRod.scale.y=.17-attachment;
-    fork.position.z=travel;
-    fork.position.y=reveal&&deployed?-.023*lowerAtStage:-.015;
+    inner.position.y=reveal?-.121*Math.max(gateOpen(-gateDistance),handoffFromVacuum,handoffToVacuum):0;
+  };
+}
+
+export function addVacuumTransferArm(parent:T.Group,height:number,travel:number,style:'hitachi'|'semvision'|'verity'){
+  const railFront=-.29;
+  const railBack=-travel-.12;
+  const drive=group(parent,'Vacuum Drive and Guides');
+  for(const x of [-.11,.11]){
+    cylinder(drive,.012,railFront-railBack,[x,height-.124,(railFront+railBack)/2],steel,true);
+  }
+  for(const z of [railFront,railBack]){
+    box(drive,[.278,.042,.073],[0,height-.145,z],steel);
+    for(const x of [-.112,.112])box(drive,[.056,.11,.085],[x,height-.205,z],dark);
+  }
+  cylinder(drive,.042,.104,[0,height-.126,railBack],steel,true);
+  const bellows=style==='semvision'?12:8;
+  for(let i=0;i<bellows;i++)cylinder(drive,.035,.004,[0,height-.126,railBack+.045+i*.007],dark,true);
+  const carriage=group(parent,'Vacuum Arm Carriage');
+  box(carriage,[.242,.043,.105],[0,height-.122,0],dark);
+  box(carriage,[.077,.098,.066],[0,height-.073,0],steel);
+  const extension=box(parent,[.061,.016,1],[0,height-.027,0],steel);
+  const fork=group(parent,'Vacuum Transfer Fork');
+  box(fork,[.25,.010,.044],[0,height-.013,-.097],ceramic);
+  for(const x of [-.111,.111]){
+    box(fork,[.026,.010,.199],[x,height-.012,-.006],ceramic);
+    for(const z of [-.067,.071])cylinder(fork,.012,.007,[x,height-.005,z],dark);
+  }
+  return ({z,drop}:{z:number;drop:number})=>{
+    const carriageZ=T.MathUtils.clamp(z-.196,railBack,railFront);
+    carriage.position.z=carriageZ;
+    fork.position.set(0,-drop,z);
+    const forkBase=z-.103;
+    extension.position.set(0,height-.027-drop,(carriageZ+forkBase)/2);
+    extension.scale.z=Math.max(.028,Math.abs(carriageZ-forkBase));
   };
 }
 

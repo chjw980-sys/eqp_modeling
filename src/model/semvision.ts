@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addLoadLockDetails, addTransferBridge, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EvidenceState, Part } from './parts';
 
@@ -34,13 +34,15 @@ export const semvisionParts: Part[] = [
       part(id+'-carrier',id,'FOUP and Slot Guides',mixed,'사진의 투명 캐리어와 내부 슬롯 배열을 근사했습니다. 슬롯 수와 캐리어 공급사 규격은 확인되지 않았습니다.'),
     ];
   }),
-  part('sv-transfer',family,'Wafer Handling Module',concept,'베이스에 연결된 EFEM 데크와 Load Lock에서 리뷰 챔버로 이어지는 플랜지 통로입니다. 치수와 내부 경로는 추정입니다.'),
+  part('sv-transfer',family,'Wafer Transfer System',concept,'대기측 EFEM과 진공측 리뷰 챔버를 Load Lock으로 연결합니다. 치수와 내부 경로는 추정입니다.'),
+  part('sv-efem','sv-transfer','Equipment Front End Module (EFEM)',concept,'FOUP와 Load Lock 사이의 대기측 로봇을 담는 프레임, 측면 패널과 Fan Filter Unit입니다.'),
   part('sv-lock','sv-transfer','Load Lock Assembly',concept,'절개형 챔버에 씰, Vacuum Port와 내부 구동부를 배치했습니다. G6/G7의 챔버와 방향은 미확인입니다.'),
   part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'독립된 두 게이트의 개념 구조입니다. 제조사 제어 시퀀스는 미확인입니다.'),
   part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.'),
   part('sv-lock-outlet','sv-lock-gates','Vacuum-side Gate',concept,'리뷰 챔버 쪽 슬롯, 씰과 하강식 게이트입니다.'),
-  part('sv-lock-shuttle','sv-lock','Internal Transfer Shuttle',concept,'원통형 구동부, 벨로즈, 가이드와 장착 플랜지로 구성됩니다. G6/G7의 채택 여부와 설치 방향은 미확인입니다.'),
-  part('sv-robot','sv-transfer','Atmospheric Transfer Robot',concept,'300 mm 공급사 로봇을 참고한 원통형 베이스, 길이가 고정된 2절 링크와 Wrist입니다. G6/G7의 제조사, 축과 도달 범위는 미확인입니다.'),
+  part('sv-lock-shuttle','sv-lock','Load Lock Wafer Support',concept,'대기측 암과 진공측 암 사이에서 300 mm 웨이퍼를 받치는 세 지지점입니다.'),
+  part('sv-robot','sv-efem','EFEM Atmospheric Transfer Arm',concept,'FOUP와 Load Lock 사이를 담당하는 대기측 암입니다. G6/G7의 공급사, 축과 도달 범위는 미확인입니다.'),
+  part('sv-vacuum-arm','sv-transfer','Vacuum Transfer Arm',concept,'Load Lock에서 리뷰 위치까지 이송하는 독립 암입니다. 선형 구동과 벨로즈 형상, 좌표는 추정입니다.'),
   part('sv-blade','sv-robot','Fork End Effector',concept,'두 갈래 지지부와 웨이퍼 밑면 Support Pads입니다. 실제 파지 형식은 미확인입니다.'),
   part('sv-wafer','sv-transfer','300 mm Wafer',mixed,'G6로 약 300 mm 웨이퍼를 검사한 사용 사례가 있습니다. 현재 모델의 노치 방향, 두께와 이송 궤적은 추정입니다.'),
   part('sv-review',family,'Defect Review Module',mixed,'제조사가 발표한 전자빔 결함 리뷰 기능을 나타냅니다. 내부 조립 형태와 좌표는 개념입니다.'),
@@ -64,7 +66,7 @@ export const semvisionInteriorRoots=['sv-review','sv-transfer','sv-services','sv
 export const semvisionExteriorShellParts=['sv-enclosure','sv-fascia','sv-side','sv-service-door','sv-window','sv-signal','sv-base','sv-port-a-carrier','sv-port-b-carrier','sv-rack-doors'];
 export const semvisionHotspots: {id:string;anchor:Point}[]=[
   {id:'sv-load-ports',anchor:[-.65,.89,1.41]},
-  {id:'sv-transfer',anchor:[-.69,2.10,.89]},
+  {id:'sv-efem',anchor:[-.69,1.78,.89]},
   {id:'sv-review',anchor:[.49,2.14,-.61]},
   {id:'sv-rack',anchor:[2.54,1.21,-.28]},
 ];
@@ -377,8 +379,10 @@ export function createSemvision() {
     tube(detector,[[side*.289,1.39,-.034],[side*.314,1.412,-.132],[side*.30,1.25,-.267],[side*.208,.951,-.241]],.011,graphite);
   }
   const handling=assembly(interior,'sv-transfer');
-  box(handling,[1.25,.045,.442],[-.04,.754,.508],alloy,.008);
-  const pedestal=new T.Group();pedestal.name='EFEM Pedestal';handling.add(pedestal);
+  const efem=assembly(handling,'sv-efem');
+  box(efem,[1.25,.045,.442],[-.04,.754,.508],alloy,.008);
+  addEfemEnclosure(efem,1.20,-.04,.776,.720,.304);
+  const pedestal=new T.Group();pedestal.name='EFEM Pedestal';efem.add(pedestal);
   for(const x of [-.61,.54])for(const z of [.32,.70]){
     box(pedestal,[.051,.561,.061],[x,.455,z],alloy,.005);
     box(pedestal,[.106,.041,.101],[x,.205,z],steel,.004);
@@ -390,13 +394,16 @@ export function createSemvision() {
   const gates=assembly(lock,'sv-lock-gates');
   const inlet=assembly(gates,'sv-lock-inlet',[0,0,gateDistance]);
   const outlet=assembly(gates,'sv-lock-outlet',[0,0,-gateDistance]);
-  const shuttle=assembly(lock,'sv-lock-shuttle');
-  const setLoadLock=addLoadLockDetails(lock,inlet,outlet,shuttle,1.015,'semvision');
+  const support=assembly(lock,'sv-lock-shuttle');
+  const setLoadLock=addLoadLockDetails(lock,inlet,outlet,support,1.015,'semvision');
   box(lock,[.489,.132,.333],[0,.819,.057],alloy,.012);
   addTransferBridge(lock,1.015,-.243,-.487);
   const robot=assembly(concept,'sv-robot');
   const blade=assembly(robot,'sv-blade');
   const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],.776,'semvision');
+  const vacuumArm=assembly(concept,'sv-vacuum-arm',[-.23,0,.15]);
+  vacuumArm.rotation.y=svHandoff.yaw;
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,1.015,svHandoff.travel,'semvision');
   const wafer=assembly(concept,'sv-wafer');
   const waferOutline=new T.Shape();
   waferOutline.absarc(0,0,.15,.024,Math.PI*2-.024,false);
@@ -410,6 +417,7 @@ export function createSemvision() {
     wafer.visible=demonstrating;
     setArm(demonstrating?svHandoff.atmosphericTarget(p):new T.Vector3(-.36,1.015,.708));
     setLoadLock(svHandoff.localZ(waferPosition),p,reveal&&demonstrating);
+    setVacuumArm(svHandoff.vacuumTarget(demonstrating?p:0));
     if(movingDoor){
       const opened=T.MathUtils.smoothstep(p,0,.07)*(1-T.MathUtils.smoothstep(p,.945,1));
       movingDoor.position.y=reveal&&demonstrating?-.43*opened:0;

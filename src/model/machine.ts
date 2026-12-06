@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addLoadLockDetails, addTransferBridge, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type XYZ = [number, number, number];
@@ -9,7 +9,7 @@ function finish(color: number, metalness = 0.05, roughness = 0.52) {
   const gray = Math.round((color >> 16) * .213 + ((color >> 8) & 255) * .715 + (color & 255) * .072);
   return new T.MeshStandardMaterial({ color: gray * 0x010101, metalness, roughness });
 }
-export const transferStages = ['도킹 위치', '픽업', 'Load Lock', '측정 위치', '복귀'] as const;
+export const transferStages = ['도킹 위치', 'EFEM 이송', 'Load Lock', '진공측 이송', '측정 위치', '복귀'] as const;
 const cgHandoff=createHandoffPath([-.77,1.02,1.39],[-.35,1.02,.38],[.37,1.02,-.38]);
 export const transferPose=cgHandoff.pose;
 
@@ -337,8 +337,10 @@ export function createMachine() {
   box(gauge,[.082,.067,.052],[0,.132,0],m.dark,.006);
 
   const handling=group(interior,'wafer-handling');
-  const deck=group(handling,'handling-deck');
+  const efem=group(handling,'efem');
+  const deck=group(efem,'handling-deck');
   box(deck,[1.97,.055,.48],[-.07,.802,.63],m.steel,.012);
+  addEfemEnclosure(efem,1.86,-.065,.829,.853,.424);
   const deckPedestal=new T.Group();deckPedestal.name='EFEM Pedestal';deck.add(deckPedestal);
   for(const x of [-.99,.86])for(const z of [.47,.77]){
     box(deckPedestal,[.067,.555,.070],[x,.509,z],m.gray,.007);
@@ -355,8 +357,8 @@ export function createMachine() {
   const lockBody=group(lock,'load-lock-body');
   const inlet=group(lock,'load-lock-inlet',0,0,gateDistance);
   const outlet=group(lock,'load-lock-outlet',0,0,-gateDistance);
-  const shuttle=group(lock,'load-lock-lift');
-  const setLoadLock=addLoadLockDetails(lockBody,inlet,outlet,shuttle,1.02,'hitachi');
+  const support=group(lock,'load-lock-lift');
+  const setLoadLock=addLoadLockDetails(lockBody,inlet,outlet,support,1.02,'hitachi');
   box(lockBody,[.477,.071,.31],[0,.866,.054],m.steel,.009);
   addTransferBridge(lock,1.02,-.242,-.647);
 
@@ -432,6 +434,9 @@ export function createMachine() {
   const robotLinks=group(robot,'robot-links');
   const tool=group(robot,'end-effector');
   const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829,'hitachi');
+  const vacuumArm=group(concept,'vacuum-transfer-arm',-.35,0,.38);
+  vacuumArm.rotation.y=cgHandoff.yaw;
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,1.02,cgHandoff.travel,'hitachi');
   const waferGroup=group(concept,'wafer');
   const outline=new T.Shape();
   for(let i=0;i<=100;i++){
@@ -448,6 +453,7 @@ export function createMachine() {
     waferGroup.visible=demonstrating;
     setLoadLock(cgHandoff.localZ(waferPosition),p,reveal&&demonstrating);
     setArm(demonstrating?cgHandoff.atmosphericTarget(p):new T.Vector3(-.40,1.02,.727));
+    setVacuumArm(cgHandoff.vacuumTarget(demonstrating?p:0));
     if(movingDoor){
       const open=T.MathUtils.smoothstep(p,0,.038)*(1-T.MathUtils.smoothstep(p,.976,1));
       movingDoor.position.y=reveal&&demonstrating?-.39*open:0;
