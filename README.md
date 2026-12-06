@@ -19,6 +19,8 @@ Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, �
 
 ## 실행
 
+**바로 실행**하려면 [오프라인 ZIP](offline/Equipment-3D-OneView-Offline.zip)을 풀고 `Equipment-3D-OneView.html`을 데스크톱 Chrome 또는 Edge에서 여세요. 개발용으로 실행하려면 저장소 폴더에서 아래 명령을 실행합니다.
+
 ```bash
 npm ci
 npm run dev
