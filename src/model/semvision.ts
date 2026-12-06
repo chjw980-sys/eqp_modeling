@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addLoadLockDetails, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addLoadLockDetails, addTransferBridge, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EvidenceState, Part } from './parts';
 
@@ -8,6 +8,7 @@ type Point = [number, number, number];
 const g7 = 'https://www.appliedmaterials.com/eu/en/product-library/g7-semvision-defect-analysis.html';
 const g6 = 'https://ir.appliedmaterials.com/news-releases/news-release-details/applied-materials-next-generation-defect-review-and';
 export const semvisionSources: Record<string, { label: string; url: string }> = {
+  'SV-MOUNT-REF': {label:'SEM 공개 도면 · Stage Support 614 / Base Frame 601 · 비교',url:'https://patents.google.com/patent/WO2023094088A1/en'},
   'SV-CX-SHUTTLE': {label:'Semiconductor Spares · AA-3499 · cX 내부 이송 장치 · 사진 1–4',url:'https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used'},
   'SV-CX-DRIVE': {label:'Semiconductor Spares · A-6517 · cX 구동부 · 사진 1–3',url:'https://semiconductorspares.com/products/amat-applied-materials-300mm-wafer-handling-arm-amat-semvision-cx-used-working'},
   'SV-SLIT-REF': {label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
@@ -51,7 +52,7 @@ export const semvisionParts: Part[] = [
       part(id+'-carrier',id,'FOUP and Slot Guides',mixed,'사진의 투명 캐리어와 내부 슬롯 배열을 근사했습니다. 슬롯 수와 캐리어 공급사 규격은 확인되지 않았습니다.','SV-2P','SV-R'),
     ];
   }),
-  part('sv-transfer',family,'Wafer Handling Module',concept,'도킹 면과 리뷰 위치를 연결하는 가상 배치입니다. 실제 전달 경로나 처리 시퀀스는 확인되지 않았습니다.','SV-G6','SV-G7'),
+  part('sv-transfer',family,'Wafer Handling Module',concept,'베이스에 연결된 EFEM 데크와 Load Lock에서 리뷰 챔버로 이어지는 플랜지 통로입니다. 치수와 내부 경로는 추정입니다.','SV-G6','SV-CX-SHUTTLE','SV-MOUNT-REF'),
   part('sv-lock','sv-transfer','Load Lock Assembly',concept,'cX의 내부 이송 장치 사진을 참고해 잘라 연 챔버, 씰, Vacuum Port와 내부 구동부를 배치했습니다. G6/G7의 챔버와 방향은 미확인입니다.','SV-CX-SHUTTLE','SV-SLIT-REF'),
   part('sv-lock-gates','sv-lock','Slit Gates and Actuators',concept,'독립된 두 게이트의 개념 구조입니다. 제조사 제어 시퀀스는 미확인입니다.','SV-SLIT-REF'),
   part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.','SV-SLIT-REF'),
@@ -66,7 +67,7 @@ export const semvisionParts: Part[] = [
   part('sv-chamber','sv-review','Review Chamber',concept,'Stage를 감싸는 절개형 시각화입니다. 실제 챔버 덮개와 포트 위치는 미확인입니다.','SV-G6','SV-G7'),
   part('sv-stage','sv-review','Wafer Review Stage',concept,'웨이퍼 아래에 지지 디스크, 가이드 및 캐리지를 표현했습니다. 축 구조와 스트로크는 미확인입니다.','SV-W','SV-G7'),
   part('sv-services',family,'Service Module',concept,'본체 내부의 설명용 지지 프레임과 진공 계통입니다. 실제 형상과 연결은 미확인입니다.','SV-2P','SV-G7'),
-  part('sv-frame','sv-services','Support Frame',concept,'금속 가로대와 수직 기둥, 리뷰 데크의 개념 형상입니다.','SV-2P'),
+  part('sv-frame','sv-services','Support Frame',concept,'하부 베이스에 연결된 기둥과 챔버 지지판, 방진 받침을 개념으로 배치했습니다. G6/G7 실제 지지점은 미확인입니다.','SV-2P','SV-MOUNT-REF'),
   part('sv-vacuum','sv-services','Vacuum Lines and Pump',concept,'주름 배관, 펌프와 플랜지의 개념입니다. 실제 계통도와 연결 규격은 미확인입니다.','SV-G7'),
   part('sv-rack',family,'External Electronics Rack',concept,'본체와 분리한 전장 랙입니다. G2 매물의 보조 랙 표기와 G3 랙 사진을 참고했습니다. G6/G7의 랙 방향, 이격 거리, 베이 수는 공개 근거로 특정할 수 없습니다.','SV-G2-R','SV-G3-R'),
   part('sv-rack-doors','sv-rack','Rack Doors and Side Panels',concept,'G3 랙 사진 33·34에 보이는 양쪽 문짝과 네 개의 매입 손잡이를 참고했습니다. G6/G7 도어의 상세 형상은 미확인입니다.','SV-G3-R'),
@@ -208,6 +209,7 @@ export function createSemvision() {
     const x=index===0?-.44:.44;
     const id='sv-port-'+letter.toLowerCase();
     const port=assembly(portBank,id,[x,0,0]);
+    box(port,[.49,.097,.341],[0,.100,1.074],graphite,.011);
     box(port,[.584,.745,.37],[0,.515,1.08],pale,.035);
     box(port,[.058,.068,.013],[0,.267,1.269],graphite,.006);
     const tray=assembly(port,id+'-tray');
@@ -272,6 +274,17 @@ export function createSemvision() {
   }
   const bays=assembly(interior,'sv-rack-bays',rackOrigin);
   for(const x of [-.51,-.039,.039,.51]){
+    box(bays,[.068,.056,.071],[x,.233,.276],alloy,.004);
+    box(bays,[.068,.141,.040],[x,.291,-.298],alloy,.004);
+  }
+  for(const y of [.341,.751,1.093,1.464,1.801]){
+    box(bays,[.52,.030,.061],[-.275,y,.271],steel,.004);
+  }
+  for(const [y,h] of [[.404,.19],[.654,.236],[.932,.158],[1.195,.26],[1.525,.295],[1.804,.159]]){
+    box(bays,[.53,.025,.096],[.278,y-h/2,-.226],steel,.004);
+    box(bays,[.53,.025,.066],[.278,y-h/2,.253],steel,.004);
+  }
+  for(const x of [-.51,-.039,.039,.51]){
     box(bays,[.029,1.69,.028],[x,1.082,.276],steel,.003);
     for(let j=0;j<15;j++)box(bays,[.011,.018,.003],[x,.314+j*.108,.292],graphite);
   }
@@ -299,6 +312,7 @@ export function createSemvision() {
     box(bays,[.012,.108,.025],[x+.02,1.192,.205],steel,.003);
   }
   const fans=assembly(interior,'sv-rack-fans',rackOrigin);
+  box(fans,[.55,.042,.124],[-.279,.467,-.260],steel,.006);
   box(fans,[.387,.159,.043],[-.273,.467,-.207],matte,.006);
   for(const x of [-.367,-.183]){
     cylinder(fans,.057,.011,[x,.467,-.179],lining,[Math.PI/2,0,0]);
@@ -330,8 +344,17 @@ export function createSemvision() {
   cylinder(vacuum,.123,.26,[.35,.484,-.67],steel);
   for(let j=0;j<9;j++)cylinder(vacuum,.128,.01,[.35,.38+j*.024,-.67],matte);
   tube(vacuum,[[.35,.60,-.67],[.54,.61,-.67],[.61,.75,-.66],[.61,.88,-.56]],.030,steel);
+  box(vacuum,[.428,.054,.412],[.35,.209,-.70],alloy,.010);
+  cylinder(vacuum,.050,.12,[.58,.88,-.55],steel,[0,0,Math.PI/2]);
   const review=assembly(interior,'sv-review');
   const chamber=assembly(review,'sv-chamber',[.27,0,-.45]);
+  const cradle=new T.Group();cradle.name='Chamber Cradle';chamber.add(cradle);
+  for(const x of [-.251,.25])for(const z of [-.20,.20]){
+    box(cradle,[.105,.49,.11],[x,.434,z],alloy,.007);
+    box(cradle,[.148,.042,.145],[x,.202,z],steel,.005);
+    cylinder(cradle,.064,.060,[x,.699,z],matte);
+  }
+  box(cradle,[.682,.040,.515],[0,.716,0],steel,.008);
   cylinder(chamber,.31,.17,[0,.813,0],matte);
   cylinder(chamber,.332,.033,[0,.899,0],alloy);
   for(let j=0;j<16;j++){
@@ -344,11 +367,21 @@ export function createSemvision() {
   }
   box(chamber,[.55,.06,.17],[0,1.234,-.118],alloy,.01);
   const stage=assembly(review,'sv-stage',[.27,0,-.45]);
-  for(const x of [-.177,.177])box(stage,[.036,.03,.348],[x,.943,0],steel,.003);
+  for(const x of [-.177,.177]){
+    box(stage,[.036,.03,.348],[x,.943,0],steel,.003);
+    box(stage,[.073,.018,.258],[x,.917,0],alloy,.004);
+  }
   box(stage,[.343,.025,.335],[0,.969,0],matte,.006);
   cylinder(stage,.16,.019,[0,.994,0],steel);
   cylinder(stage,.143,.008,[0,1.007,0],graphite);
   const column=assembly(review,'sv-column',[.27,0,-.45]);
+  const saddle=new T.Group();saddle.name='Column Saddle';chamber.add(saddle);
+  for(const x of [-.267,.267]){
+    box(saddle,[.090,.036,.23],[x,1.221,-.012],steel,.006);
+    box(saddle,[.055,.132,.125],[x,1.176,0],alloy,.005);
+  }
+  for(const z of [-.073,.073])box(saddle,[.56,.05,.044],[0,1.187,z],steel,.006);
+  addColumnCollar(saddle,.108,.042,.039,1.17);
   for(const [radius,height,y,finish] of [
     [.063,.10,1.192,steel],[.145,.18,1.333,alloy],[.119,.24,1.54,steel],
     [.10,.161,1.733,alloy],[.058,.125,1.875,matte],
@@ -358,10 +391,18 @@ export function createSemvision() {
   for(const side of [-1,1]){
     cylinder(detector,.042,.168,[side*.182,1.39,0],alloy,[0,0,Math.PI/2]);
     box(detector,[.087,.095,.105],[side*.270,1.39,0],matte,.009);
-    tube(detector,[[side*.289,1.39,-.034],[side*.314,1.412,-.132],[side*.30,1.25,-.267],[side*.19,1.02,-.32]],.011,graphite);
+    box(detector,[.103,.178,.066],[side*.244,1.311,-.056],alloy,.004);
+    tube(detector,[[side*.289,1.39,-.034],[side*.314,1.412,-.132],[side*.30,1.25,-.267],[side*.208,.951,-.241]],.011,graphite);
   }
   const handling=assembly(interior,'sv-transfer');
   box(handling,[1.25,.045,.442],[-.04,.754,.508],alloy,.008);
+  const pedestal=new T.Group();pedestal.name='EFEM Pedestal';handling.add(pedestal);
+  for(const x of [-.61,.54])for(const z of [.32,.70]){
+    box(pedestal,[.051,.561,.061],[x,.455,z],alloy,.005);
+    box(pedestal,[.106,.041,.101],[x,.205,z],steel,.004);
+  }
+  box(pedestal,[1.265,.052,.102],[-.04,.718,.317],steel,.008);
+  box(pedestal,[1.265,.052,.107],[-.04,.718,.692],steel,.008);
   const lock=assembly(handling,'sv-lock',[-.23,0,.15]);
   lock.rotation.y=svHandoff.yaw;
   const gates=assembly(lock,'sv-lock-gates');
@@ -369,9 +410,11 @@ export function createSemvision() {
   const outlet=assembly(gates,'sv-lock-outlet',[0,0,-gateDistance]);
   const shuttle=assembly(lock,'sv-lock-shuttle');
   const setLoadLock=addLoadLockDetails(lock,inlet,outlet,shuttle,1.015,'semvision');
+  box(lock,[.489,.132,.333],[0,.819,.057],alloy,.012);
+  addTransferBridge(lock,1.015,-.243,-.487);
   const robot=assembly(concept,'sv-robot');
   const blade=assembly(robot,'sv-blade');
-  const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],'semvision');
+  const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],.776,'semvision');
   const wafer=assembly(concept,'sv-wafer');
   const waferOutline=new T.Shape();
   waferOutline.absarc(0,0,.15,.024,Math.PI*2-.024,false);
@@ -379,14 +422,15 @@ export function createSemvision() {
   waferOutline.closePath();
   const waferDisk=mesh(wafer,new T.ExtrudeGeometry(waferOutline,{depth:.003,bevelEnabled:false,curveSegments:64}),[0,-.0015,0],waferFinish);
   waferDisk.rotation.x=-Math.PI/2;
-  function setProgress(p:number,reveal=true){
+  function setProgress(p:number,reveal=true,demonstrating=true){
     const waferPosition=semvisionTransferPose(p);
     wafer.position.copy(waferPosition);
-    setArm(svHandoff.atmosphericTarget(p));
-    setLoadLock(svHandoff.localZ(waferPosition),p,reveal);
+    wafer.visible=demonstrating;
+    setArm(demonstrating?svHandoff.atmosphericTarget(p):new T.Vector3(-.36,1.015,.708));
+    setLoadLock(svHandoff.localZ(waferPosition),p,reveal&&demonstrating);
     if(movingDoor){
       const opened=T.MathUtils.smoothstep(p,0,.07)*(1-T.MathUtils.smoothstep(p,.945,1));
-      movingDoor.position.y=reveal?-.43*opened:0;
+      movingDoor.position.y=reveal&&demonstrating?-.43*opened:0;
     }
   }
   setProgress(0);

@@ -16,11 +16,12 @@ export type Equipment = {
   hotspots: readonly {id: string; anchor: readonly [number,number,number]}[];
   createModel: () => {
     root:Group; shell:Group; fixed:Group; interior:Group; concept:Group;
-    setProgress: (progress:number, reveal?:boolean)=>void;
+    setProgress: (progress:number, reveal?:boolean, demonstrating?:boolean)=>void;
     setPresentation?: (presentation:'installed'|'loaded')=>void;
   };
   explosionMoves: readonly ExplosionMove[];
   transferPose: (progress: number) => Vector3;
+  waferPartId: string;
   interiorRoots: readonly string[];
   exteriorShellParts: readonly string[];
   externalCabinetId?: string;
@@ -39,9 +40,10 @@ export const equipmentCatalog: Equipment[] = [
       {id:'rear-cabinet', anchor:[2.35,1.43,-.33]},
     ],
     transferPose,
+    waferPartId:'wafer',
     explosionMoves:[
       {ids:['enclosure','roof-beacon'],offset:[-.36,1.64,-.24],shellOnly:true},
-      {ids:['front-mesh','upper-fascia'],offset:[-1.28,.94,.83]},
+      {ids:['front-mesh','upper-fascia','signal-tower'],offset:[-1.28,.94,.83]},
       {ids:['side-panels'],offset:[-1.23,.52,-1.42]},
       {ids:['transfer-side-cover'],offset:[.74,1.05,-.88]},
       {ids:['service-panel'],offset:[-.18,.21,-1.65]},
@@ -56,7 +58,7 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['service-lines','utility-umbilical'],offset:[.44,.06,-.42]},
     ],
     interiorRoots: ['process-bay','wafer-handling','service-lines','cabinet-rack','cabinet-connectors','cabinet-fans','cabinet-door-sockets','rack-card-cage'],
-    exteriorShellParts: ['enclosure','side-panels','transfer-side-cover','front-mesh','service-panel','cabinet-enclosure','foup-a','foup-b','foup-c','upper-fascia','roof-beacon'],
+    exteriorShellParts: ['enclosure','side-panels','transfer-side-cover','front-mesh','service-panel','cabinet-enclosure','foup-a','foup-b','foup-c','upper-fascia','roof-beacon','signal-tower'],
     transferStages, stageStarts:[0,.15,.35,.54,.69],
   },
   {
@@ -64,6 +66,7 @@ export const equipmentCatalog: Equipment[] = [
     parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])), sources:semvisionSources,
     hotspots:semvisionHotspots, createModel:createSemvision, externalCabinetId:'sv-rack',
     transferPose:semvisionTransferPose,
+    waferPartId:'sv-wafer',
     explosionMoves:[
       {ids:['sv-fascia','sv-signal'],offset:[-1.08,1.22,.73]},
       {ids:['sv-side'],offset:[-.73,1.44,-1.08]},
@@ -86,6 +89,7 @@ export const equipmentCatalog: Equipment[] = [
     parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])), sources:veritySources,
     hotspots:verityHotspots, createModel:createVerity,
     transferPose:verityTransferPose,
+    waferPartId:'v-wafer',
     explosionMoves:[
       {ids:['v-face'],offset:[-1.58,1.22,.66]},
       {ids:['v-side'],offset:[1.22,1.30,-.73]},

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addTransferFlange, addWaferArm } from './transfer-detail.ts';
+import { addColumnCollar, addTransferBridge, addTransferFlange, addWaferArm } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Part, EvidenceState } from './parts';
 
@@ -7,6 +7,7 @@ type Point=[number,number,number];
 const resale='https://www.macquarie.com/at/en/about/company/commodities-and-global-markets/specialised-and-asset-finance/electronics/inventory/semiconductor-fabrication/sem---critical-dimension--cd--measurement/227884.html';
 const cae='https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102';
 export const veritySources:Record<string,{label:string;url:string}>={
+  'V-MOUNT-REF':{label:'SEM 공개 도면 · Stage Support 614 / Base Frame 601 · 비교',url:'https://patents.google.com/patent/WO2023094088A1/en'},
   'V6I-CONFIG':{label:'Intel Resale / Macquarie · 6i #227884 · 구성표 1쪽',url:resale},
   'V6I-FRONT':{label:'Intel Resale / Macquarie · 6i #227884 · 제품 이미지 2',url:resale+'#product-images'},
   'V-CAE-FRONT':{label:'CAE #9206102 · 사진 1–2 · VeritySEM 세대 미표기',url:cae},
@@ -50,14 +51,14 @@ export const verityParts:Part[]=[
   entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.','V6I-CONFIG'),
   entry('v-slit','v-transfer','Chamber Transfer Slot',I,'EFEM과 측정부 사이 슬롯을 플랜지, 체결 볼트, 씰, 하부 구동부로 표현했습니다. 6i의 독립 Load Lock과 밸브 구성은 미확인입니다.','V6I-CONFIG','V-SLIT-REF'),
   entry('v-metrology','verity','CD Metrology Module',M,'CAE 개방 사진의 넓은 금속 하우징과 수직 컬럼을 비교했습니다. 6i 내부 위치와 치수는 추정입니다.','V6I-CONFIG','V-CAE-BAY'),
-  entry('v-housing','v-metrology','Measurement Housing',I,'가로로 긴 하우징과 전면 플랜지는 CAE 사진 3과 6을 참고했습니다. 호기별 구성은 미확인입니다.','V-CAE-BAY'),
+  entry('v-housing','v-metrology','Measurement Housing',I,'CAE 사진 3과 6의 가로형 하우징과 플랜지를 비교했습니다. 베이스까지 이어지는 받침과 Column Saddle의 상세 치수는 추정입니다.','V-CAE-BAY','V-MOUNT-REF'),
   entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.','V-CAE-BAY'),
   entry('v-column','v-metrology','Electron Column',I,'CAE 사진 4와 8에서 보이는 단차가 있는 수직 실린더를 참고했습니다. 6i의 내부 컬럼 치수는 미확인입니다.','V6I-CONFIG','V-CAE-BAY'),
   entry('v-stage','v-metrology','Wafer Stage and Chuck',I,'웨이퍼 지지 위치와 이동 가이드를 설명하는 개념 모델입니다.','V6I-CONFIG'),
   entry('v-services','verity','Service Bay',I,'CAE 개방 사진의 계측 하우징 주변 서비스 구획을 참고했습니다.','V-CAE-BAY'),
   entry('v-chain','v-services','Cable Carrier',I,'CAE 사진 4의 다관절 케이블 지지부를 참고한 근사 형상입니다.','V-CAE-BAY'),
   entry('v-lines','v-services','Utilities and Vacuum Lines',I,'CAE 사진 6과 12의 연결부와 굽은 배관을 참고했습니다. 종단과 설치 경로는 추정입니다.','V-CAE-BAY'),
-  entry('v-frame','v-services','Service Frame',I,'금속 하우징을 받치는 지주와 가로 보의 개념 형상입니다.','V-CAE-BAY'),
+  entry('v-frame','v-services','Service Frame',I,'금속 하우징 주변 지주와 가로 보를 표현했습니다. Cable Carrier의 브래킷과 배선 종단은 6i 실물의 장착점이 확인되면 조정할 수 있습니다.','V-CAE-BAY','V-MOUNT-REF'),
 ];
 export const verityInteriorRoots=['v-transfer','v-metrology','v-services','v-rack-bay'];
 export const verityExteriorShellParts=[
@@ -172,19 +173,25 @@ export function createVerity(){
 
   const rack=group(shell,'v-rack',1.88,0,-.94);
   box(rack,[.61,.11,.64],[0,.12,0],band,.010);
+  for(const x of [-.252,.252])for(const z of [-.25,.25])cyl(rack,.031,.074,[x,.038,z],shadow);
   box(rack,[.59,1.76,.615],[0,1.04,0],white,.016);
   box(rack,[.538,1.665,.028],[0,1.05,.32],porcelain,.008);
   box(rack,[.027,.14,.02],[.208,1.09,.339],band,.004);
   for(let i=0;i<9;i++)box(rack,[.329,.011,.008],[0,.382+i*.027,.339],band);
   const rackBay=group(interior,'v-rack-bay',1.88,0,-.94);
-  for(const x of [-.264,.264])for(const z of [-.261,.261])box(rackBay,[.034,1.70,.030],[x,1.04,z],alloy);
+  box(rackBay,[.576,.085,.568],[0,.137,0],band,.010);
+  for(const x of [-.264,.264])for(const z of [-.261,.261]){
+    box(rackBay,[.034,1.74,.030],[x,1.045,z],alloy);
+    cyl(rackBay,.032,.090,[x,.051,z],shadow);
+  }
   for(const y of [.29,.70,1.11,1.52]){
-    box(rackBay,[.50,.037,.51],[0,y,0],band);
+    box(rackBay,[.553,.037,.545],[0,y,0],band);
     box(rackBay,[.423,.194,.409],[0,y+.118,-.033],silver,.009);
     for(let i=0;i<6;i++)box(rackBay,[.014,.056,.008],[-.115+.034*i,y+.124,.178],shadow);
   }
   const console=group(fixed,'v-console',-1.67,0,.27);
   box(console,[.47,.068,.48],[0,.105,0],band,.008);
+  for(const x of [-.178,.178])for(const z of [-.17,.17])cyl(console,.032,.074,[x,.038,z],shadow);
   box(console,[.42,.89,.384],[0,.573,0],white,.013);
   for(let j=0;j<8;j++)box(console,[.21,.014,.011],[0,.36+j*.032,.197],band);
   box(console,[.48,.26,.40],[0,1.144,0],porcelain,.011);
@@ -192,19 +199,36 @@ export function createVerity(){
   box(controls,[.63,.045,.45],[0,1.015,.24],white,.012);
   box(controls,[.338,.018,.14],[-.055,1.045,.285],alloy,.006);
   box(controls,[.091,.016,.11],[.214,1.043,.277],shadow,.005);
-  box(controls,[.071,.14,.064],[0,1.349,0],band,.004);
+  box(controls,[.071,.16,.064],[0,1.343,0],band,.004);
   box(controls,[.54,.308,.053],[0,1.55,0],band,.008);
   box(controls,[.498,.267,.012],[0,1.55,.033],glass,.004);
 
   const transfer=group(interior,'v-transfer');
   box(transfer,[1.81,.06,.71],[-.12,.82,.55],alloy,.012);
+  const pedestal=new T.Group();pedestal.name='EFEM Pedestal';transfer.add(pedestal);
+  for(const x of [-.94,.72])for(const z of [.30,.79]){
+    box(pedestal,[.065,.622,.069],[x,.475,z],alloy,.006);
+    box(pedestal,[.132,.041,.127],[x,.173,z],silver,.007);
+    box(pedestal,[.122,.052,.128],[x,.781,z],band,.006);
+  }
+  for(const z of [.31,.789])box(pedestal,[1.74,.061,.10],[-.11,.768,z],alloy,.006);
   const opening=group(transfer,'v-slit',...slot);
   opening.rotation.y=-Math.atan2(.40,.60);
   addTransferFlange(opening,0);
   box(opening,[.388,.086,.118],[0,-.153,0],band,.012);
   for(const x of [-.125,.125])cyl(opening,.019,.060,[x,-.078,0],silver);
+  box(opening,[.473,.055,.295],[0,-.225,.047],alloy,.007);
+  for(const x of [-.209,.209])box(opening,[.048,.168,.112],[x,-.131,.012],alloy,.007);
+  addTransferBridge(opening,0,-.024,-.307);
   const metrology=group(interior,'v-metrology',measurement[0],0,measurement[2]);
   const housing=group(metrology,'v-housing');
+  const cradle=new T.Group();cradle.name='Chamber Cradle';housing.add(cradle);
+  for(const x of [-.46,.46])for(const z of [-.273,.273]){
+    box(cradle,[.087,.25,.091],[x,.284,z],alloy,.007);
+    box(cradle,[.164,.042,.144],[x,.177,z],silver,.006);
+    cyl(cradle,.066,.073,[x,.439,z],band);
+  }
+  for(const z of [-.273,.273])box(cradle,[1.14,.062,.138],[0,.433,z],alloy,.008);
   box(housing,[1.17,.456,.72],[0,.701,0],alloy,.028);
   box(housing,[1.22,.033,.75],[0,1.017,0],silver,.009);
   const flange=group(housing,'v-flange');
@@ -212,12 +236,20 @@ export function createVerity(){
   cyl(flange,.136,.036,[.27,.706,.379],glass,[Math.PI/2,0,0]);
   for(let i=0;i<8;i++){const a=i*Math.PI/4;cyl(flange,.009,.02,[.27+.151*Math.cos(a),.706+.151*Math.sin(a),.396],band,[Math.PI/2,0,0]);}
   const column=group(metrology,'v-column');
+  const saddle=new T.Group();saddle.name='Column Saddle';housing.add(saddle);
+  for(const x of [-.28,.28]){
+    box(saddle,[.096,.135,.196],[x,1.089,0],alloy,.007);
+    box(saddle,[.133,.035,.208],[x,1.158,0],silver,.006);
+  }
+  for(const z of [-.069,.069])box(saddle,[.62,.044,.052],[0,1.155,z],silver,.007);
+  addColumnCollar(saddle,.118,.039,.029,1.17);
   for(const [r,h,y] of [[.058,.13,1.205],[.101,.195,1.353],[.14,.16,1.527],[.117,.174,1.694],[.086,.18,1.859]])cyl(column,r,h,[0,y,0],silver);
   for(const y of [1.267,1.446,1.61,1.783])cyl(column,.143,.021,[0,y,0],band);
   box(column,[.094,.385,.132],[.206,1.53,0],alloy,.006);
+  for(const y of [1.43,1.64])box(column,[.143,.043,.106],[.150,y,0],silver,.005);
   const stage=group(metrology,'v-stage');
   for(const x of [-.212,.212])box(stage,[.046,.026,.425],[x,1.041,0],shadow);
-  box(stage,[.408,.018,.335],[0,1.044,0],band,.009);
+  box(stage,[.408,.022,.335],[0,1.048,0],band,.009);
   cyl(stage,.151,.012,[0,1.058,0],silver);
   const services=group(interior,'v-services');
   const frame=group(services,'v-frame');
@@ -225,12 +257,17 @@ export function createVerity(){
   for(const y of [.37,1.11,1.90])for(const x of [-.87,.87])box(frame,[.055,.041,1.59],[x,y,-.22],band);
   for(const y of [.37,1.90])box(frame,[1.79,.058,.060],[0,y,-1],alloy);
   const chain=group(services,'v-chain');
+  box(chain,[.318,.038,.099],[-.746,1.011,-.11],alloy,.004);
+  box(chain,[.275,.056,.085],[-.44,1.012,-.83],alloy,.005);
   for(let i=0;i<16;i++){
     const a=i/15*Math.PI;
     const link=box(chain,[.118,.046,.079],[-.62,1.03+.25*Math.sin(a),-.47+.36*Math.cos(a)],shadow,.006);
     link.rotation.x=a-Math.PI/2;
   }
   const harness=group(services,'v-lines');
+  box(harness,[.435,.071,.124],[.486,.354,-.72],silver,.008);
+  box(harness,[.466,.063,.065],[.535,.352,-.766],band,.005);
+  box(harness,[.063,.19,.245],[.86,.376,-.885],alloy,.006);
   for(let i=0;i<7;i++){
     const x=.37+i*.056;
     hose(harness,[[x,.61,-.84],[x+.08,.56,-1],[x+.1,.30,-1.08],[x+.09,.225,-.8],[x-.05,.36,-.72]],.009,i%2?shadow:alloy);
@@ -238,13 +275,14 @@ export function createVerity(){
   const robot=group(concept,'v-robot');
   const arm=group(robot,'v-arm');
   const blade=group(robot,'v-blade');
-  const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],'verity');
+  const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],.85,'verity');
   const wafer=group(concept,'v-wafer');
   cyl(wafer,.15,.002,[0,0,0],silicon);
-  function setProgress(value:number){
+  function setProgress(value:number,_reveal=true,demonstrating=true){
     const pos=verityTransferPose(value);
     wafer.position.copy(pos);
-    setArm(pos);
+    wafer.visible=demonstrating;
+    setArm(demonstrating?pos:new T.Vector3(-.55,1.065,.751));
   }
   setProgress(0);
   return {root,shell,fixed,interior,concept,setProgress};

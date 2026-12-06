@@ -29,7 +29,7 @@ export const parts: Part[] = [
   entry('signal-tower', root, 'Signal Tower', 'Observed', '전면 측면에 보이는 설치 상태의 표시등과 버튼 외형입니다.', 'S-F', 'L-F'),
   entry('operator-console', root, 'Operator Console', 'Observed', 'Hitachi 사진에 보이는 이동식 Console입니다. 판매 개별 구성의 기본 포함 여부는 미확인입니다.', 'H-F'),
   entry('wafer-handling', root, 'Wafer Handling Module', 'Mixed', 'FOUP 랜덤 액세스와 웨이퍼 이송 기능이 확인됩니다. 전면 로딩 공간의 상세 배치는 개념 구성입니다.', 'HHT-01','L-A'),
-  entry('handling-deck', 'wafer-handling', 'Transfer Deck', 'Concept / Inferred', 'Load Port와 계측 구획 사이에 배치한 이송 데크입니다. 실제 베이스 치수와 체결점은 미확인입니다.', 'L-A'),
+  entry('handling-deck', 'wafer-handling', 'Transfer Deck', 'Concept / Inferred', '로봇 장착 플랜지가 체결되는 데크와 베이스까지 이어진 기둥·가로 보입니다. 치수와 체결점은 추정입니다.', 'L-A','SEM-MOUNT'),
   entry('load-lock', 'wafer-handling', 'Load Lock Assembly', 'Concept / Inferred', 'Hitachi 공개 SEM 실시예를 참고해 대기측 Robot과 진공측 이송부가 웨이퍼를 인계하도록 구성했습니다. CG6300 실물의 개수·배치·규격은 미확인입니다.', 'HT-HANDOFF','REF-SLIT'),
   entry('load-lock-body', 'load-lock', 'Load Lock Chamber', 'Concept / Inferred', '볼트와 씰이 있는 하우징, 점검창, Vacuum Port를 개념 단면으로 표현했습니다.', 'HT-HANDOFF','REF-SLIT'),
   entry('load-lock-inlet', 'load-lock', 'Atmosphere-side Gate', 'Concept / Inferred', '300 mm 웨이퍼용 Slit Valve를 참고한 플랜지, 씰과 하강식 게이트입니다. 대기측 인계 시에 열립니다.', 'HT-HANDOFF','REF-SLIT'),
@@ -39,7 +39,7 @@ export const parts: Part[] = [
   entry('metrology-frame', 'process-bay', 'Metrology Frame and Baseplate', 'Mixed', '개방 사진에서 보이는 지지 프레임과 평판 외형을 반영했습니다.', 'L-P'),
   entry('instrument-bridge','process-bay','Instrument Support Bridge','Mixed','개방 계측 구획의 수직 지주와 상부 브래킷을 단순화했습니다. 장착물 기능과 좌표는 추정입니다.','HT-BAY','L-P'),
   entry('auxiliary-cylinder','process-bay','Flanged Cylindrical Housing','Mixed','판매 사진에서 보이는 금속 원통과 플랜지의 상대 크기를 근사했습니다. 기능명과 계측부 안의 장착 위치는 미확인입니다.','HT-CYL','L-P'),
-  entry('sem-column', 'process-bay', 'SEM Column', 'Mixed', '제조사가 컬럼 기능을 공개했습니다. 수직 금속 본체를 외형 후보로 사용했습니다.', 'HHT-01', 'L-P'),
+  entry('sem-column', 'process-bay', 'SEM Column', 'Mixed', '수직 컬럼을 챔버에 지지하는 안장과 중앙 개구 플랜지를 보강했습니다. 장착 형식은 추정입니다.', 'HHT-01','L-P','SEM-MOUNT'),
   entry('column-stack', 'sem-column', 'Column Barrel and Flanges', 'Mixed', '수직 원통과 겹친 플랜지의 시각 근사입니다. 광학 내부 상세는 미확인입니다.', 'L-P'),
   entry('column-feedthroughs', 'sem-column', 'Column Feedthroughs', 'Mixed', '수직 금속 본체 측면의 돌출 연결부 외형을 분리했습니다. 종단과 기능은 추정입니다.', 'L-P'),
   entry('vacuum-chamber', 'process-bay', 'Vacuum Chamber', 'Mixed', '사진에서 원통형 하우징과 플랜지를 관찰했습니다. 기능별 구획과 접속부는 시각 추정입니다.', 'L-P'),
@@ -71,6 +71,7 @@ export const parts: Part[] = [
 export const partById = new Map(parts.map((part) => [part.id, part]));
 const ht044='https://tw.limitekltd.com/resources/uploads/pdf/%28HT044%29%20Hitachi%20CG6300i%20compressed%2002.pdf';
 export const sourceLinks: Record<string, {label: string; url: string}> = {
+  'SEM-MOUNT': {label:'Hitachi 공개 도면 · Chamber and Vibration Isolation Mount · 비교',url:'https://patents.google.com/patent/WO2018016255A1/en'},
   'HT-HANDOFF': {label:'Hitachi 공개특허 US20110153114A1 · 실시예 2 · Load Lock 225',url:'https://patents.google.com/patent/US20110153114A1/en'},
   'REF-SLIT': {label:'SMC · 300 mm Slit Valve · 공급사 비교',url:'https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/'},
   'REF-ARM': {label:'JEL · End-Effector 형식 · 공급사 비교',url:'https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14'},

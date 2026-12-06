@@ -240,7 +240,7 @@ export function MachineViewport(props: Props) {
     renderer.domElement.addEventListener('pointerup',pointerUp);
 
     let frame=0, prevTime=0, prevMode:Mode|undefined, prevSelected='', prevProgress=-1, prevConcept=false, prevIsolated=false, prevFocus=latest.current.focus;
-    let previousState:Props|undefined, prevTransfer=false;
+    let previousState:Props|undefined, prevTransfer=false, prevDemonstrating=false;
     const render=(time:number)=>{
       const state=latest.current;
       controls.update();
@@ -248,6 +248,7 @@ export function MachineViewport(props: Props) {
       dirty=false;
       if(state.presentation!==previousState?.presentation)machine.setPresentation?.(state.presentation??'installed');
       const transferActive=state.showTransfer||movingParts.has(state.selected);
+      const demonstrating=state.showTransfer||state.selected===equipment.waferPartId;
       const spreadChanged=state.spread!==previousState?.spread||transferActive!==prevTransfer;
       if(spreadChanged)explosion.apply(state.spread,transferActive);
       previousState=state;
@@ -262,8 +263,8 @@ export function MachineViewport(props: Props) {
       renderer.clippingPlanes=state.section===null?noClipping:sectionPlanes;
       if(state.section!==null)clipping.constant=state.section;
       if(state.mode!==prevMode||state.selected!==prevSelected||state.isolated!==prevIsolated)resetMaterials(state);
-      if(spreadChanged||state.progress!==prevProgress||state.mode!==prevMode||state.concept!==prevConcept)
-        machine.setProgress(state.progress,machine.concept.visible);
+      if(spreadChanged||state.progress!==prevProgress||state.mode!==prevMode||state.concept!==prevConcept||demonstrating!==prevDemonstrating)
+        machine.setProgress(state.progress,machine.concept.visible,demonstrating);
       if(state.view!==lastView||state.fit!==lastFit){
         zoomedPart=null;fit(state.view);lastView=state.view;lastFit=state.fit;
       }else if(spreadChanged&&zoomedPart===null)fit(state.view,true);
@@ -272,7 +273,7 @@ export function MachineViewport(props: Props) {
       }
       if(state.playing&&prevTime)state.advance(Math.min(50,time-prevTime)/10000);
       prevTime=time;prevMode=state.mode;prevSelected=state.selected;prevProgress=state.progress;prevConcept=state.concept;
-      prevIsolated=state.isolated;prevFocus=state.focus;prevTransfer=transferActive;
+      prevIsolated=state.isolated;prevFocus=state.focus;prevTransfer=transferActive;prevDemonstrating=demonstrating;
       controls.update();
       if(state.showHotspots) {
         camera.updateMatrixWorld();

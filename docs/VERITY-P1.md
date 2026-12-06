@@ -33,3 +33,7 @@
 
 - Intel Resale #227884의 Description과 구성표 1쪽에 EFEM 로봇 1대가 명시된다. 6i가 탑재한 Robot의 공급사, 링크·Wrist·Fork 형상과 독립 Load Lock 구성은 확인되지 않았다. 현재 모델은 길이가 고정된 두 링크, 회전 Wrist와 낮은 Fork를 300 mm 공급사 제품과 비교해 만들었다. [Intel Resale #227884](https://www.macquarie.com/at/en/about/company/commodities-and-global-markets/specialised-and-asset-finance/electronics/inventory/semiconductor-fabrication/sem---critical-dimension--cd--measurement/227884.html) · [Milara 300 mm Robot](https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/) · [JEL 14쪽](https://www.jel-robot.co.kr/company/pdf/product_e_202503.pdf#page=14)
 - 기존 개념 Chamber Transfer Slot에 씰, 플랜지, 체결 볼트와 하부 구동부를 추가했다. 개방 실물 사진과 공급사 카탈로그는 세대 미표기 또는 일반 비교 자료다. 형상과 이송 경로, 설치 위치는 개념 값이다. 판매·공급사 원본은 링크로 인용했다. [CAE #9206102](https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102) · [SMC Slit Valve](https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/)
+
+## 내부 지지 및 연결 보강
+
+CAE 세대 미표기 실물의 사진 3·5·10에서 하우징과 하부 지주, 사진 4·12에서 Cable Carrier와 배관 구획을 비교했다. EFEM 데크에 기둥과 로봇 장착 플랜지를 붙이고, 계측 하우징 받침과 Column Saddle, Cable Carrier의 양끝 브래킷, 배선 고정대를 추가했다. 6i의 실제 위치·형상·종단 규격은 미확인이다. 원본 자료는 링크로 인용했다. [CAE 실물 사진](https://caeonline.com/buy/scanning-electron-microscopes/amat-applied-materials-veritysem/9206102) · [SEM 지지 구조 도면](https://patents.google.com/patent/WO2023094088A1/en)

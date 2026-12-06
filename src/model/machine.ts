@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addLoadLockDetails, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addLoadLockDetails, addTransferBridge, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type XYZ = [number, number, number];
@@ -209,7 +209,8 @@ export function createMachine() {
     beacon.visible=!loaded;
     stackLight.visible=!loaded;
   };
-  const tower=group(fixed,'signal-tower',1.125,0,1.087);
+  const tower=group(shell,'signal-tower',1.125,0,1.087);
+  box(tower,[.136,.258,.106],[0,1.680,-.057],m.gray,.008);
   const stackLight=new T.Group();
   tower.add(stackLight);
   box(stackLight,[.124,.40,.082],[0,1.88,0],m.gray,.007);
@@ -237,6 +238,18 @@ export function createMachine() {
 
   const bay=group(interior,'process-bay');
   const metrologyFrame=group(bay,'metrology-frame');
+  const chamberCradle=new T.Group();chamberCradle.name='Chamber Cradle';metrologyFrame.add(chamberCradle);
+  for(const x of [-1.07,1.07])for(const z of [-1.15,.67]){
+    box(chamberCradle,[.14,.055,.14],[x,.239,z],m.gray,.008);
+    for(const dx of [-.037,.037])cyl(chamberCradle,.012,.016,[x+dx,.272,z],m.steel);
+  }
+  for(const z of [-.70,-.08]){
+    box(chamberCradle,[2.05,.084,.113],[0,.568,z],m.steel,.009);
+    for(const x of [.12,.62]){
+      box(chamberCradle,[.125,.060,.108],[x,.615,z],m.gray,.010);
+      cyl(chamberCradle,.041,.04,[x,.644,z],m.dark);
+    }
+  }
   box(metrologyFrame,[2.14,.065,1.92],[0,.61,-.25],m.steel,.012);
   for(const x of [-1.07,1.07]) for (const z of [-1.15,.67]) box(metrologyFrame,[.065,1.92,.065],[x,1.225,z],m.steel);
   for(const x of [-1.07,1.07]) box(metrologyFrame,[.067,.07,1.87],[x,2.15,-.24],m.gray);
@@ -251,6 +264,9 @@ export function createMachine() {
   box(bridge,[.21,.305,.15],[0,1.90,0],m.port,.009);
   hose(bridge,[[.097,1.88,0],[.21,1.80,-.014],[.24,1.53,-.085],[.34,1.19,-.13]],m.dark);
   const head=group(bay,'auxiliary-cylinder',-.60,0,-.21);
+  box(head,[.28,.036,.40],[0,1.148,-.27],m.steel,.006);
+  cyl(head,.147,.051,[0,1.180,0],m.gray);
+  box(head,[.23,.036,.42],[0,1.147,-.035],m.steel,.007);
   for(const [radius,height,y] of [[.115,.23,1.32],[.146,.036,1.44],[.11,.09,1.49],[.14,.040,1.55],[.086,.051,1.59]]) cyl(head,radius,height,[0,y,0],m.steel);
   cyl(head,.065,.141,[-.13,1.34,0],m.gray,[0,0,Math.PI/2]);
   for(const x of [-.10,.10]) cyl(head,.009,.19,[x,1.33,.058],m.gray);
@@ -266,8 +282,15 @@ export function createMachine() {
   cyl(exhaust,.15,.16,[.448,.79,0],m.steel,[0,0,Math.PI/2]);
   cyl(exhaust,.20,.043,[.54,.79,0],m.gray,[0,0,Math.PI/2]);
   cyl(exhaust,.115,.015,[.568,.79,0],m.dark,[0,0,Math.PI/2]);
-  const col=group(bay,'sem-column',.37,0,-.51);
+  const col=group(bay,'sem-column',.37,0,-.38);
   const stack=group(col,'column-stack');
+  const saddle=new T.Group();saddle.name='Column Saddle';chamber.add(saddle);
+  for(const x of [-.255,.255]){
+    box(saddle,[.106,.198,.168],[x,1.053,0],m.gray,.008);
+    box(saddle,[.122,.046,.208],[x,1.152,0],m.steel,.006);
+  }
+  for(const z of [-.089,.089])box(saddle,[.54,.052,.062],[0,1.159,z],m.steel,.007);
+  addColumnCollar(saddle,.161,.057,.037,1.173);
   for(const [radius,h,y,mat] of [[.112,.27,1.305,m.steel],[.133,.23,1.55,m.copper],[.12,.255,1.79,m.steel],[.064,.20,2.015,m.dark]] as const) cyl(stack,radius,h,[0,y,0],mat);
   for(const y of [1.22,1.42,1.62,1.90]) {
     cyl(stack,.148,.034,[0,y,0],m.gray);
@@ -288,15 +311,19 @@ export function createMachine() {
   cyl(chuck,.163,.018,[0,.995,0],m.steel);
   cyl(chuck,.134,.008,[0,1.006,0],m.panel);
   const guides=group(stage,'stage-guides');
-  for(const x of [-.27,.27]) box(guides,[.045,.044,.47],[x,.979,0],m.steel,.003);
+  for(const x of [-.27,.27]) {
+    box(guides,[.045,.044,.47],[x,.979,0],m.steel,.003);
+    for(const z of [-.144,.144])box(guides,[.109,.025,.074],[x*.87,.973,z],m.gray,.004);
+  }
 
   const services=group(bay,'vacuum-services');
   const pump=group(services,'vacuum-pump',.58,0,-.93);
+  box(pump,[.43,.052,.49],[0,.254,0],m.gray,.010);
   box(pump,[.39,.048,.46],[0,.29,0],m.gray,.009);
   box(pump,[.31,.19,.33],[0,.407,0],m.steel,.018);
   cyl(pump,.092,.24,[0,.412,.16],m.dark,[Math.PI/2,0,0]);
   for(let i=0;i<7;i++) box(pump,[.012,.111,.012],[-.068+i*.022,.412,.284],m.steel);
-  hose(pump,[[0,.505,-.045],[.08,.58,-.08],[.32,.64,.19],[.35,.77,.51]],m.steel,.04);
+  hose(pump,[[0,.505,-.045],[.12,.60,-.06],[.43,.62,.19],[.45,.78,.48],[.36,.79,.55]],m.steel,.04);
   const valves=group(services,'valve-manifold',-.79,0,-.60);
   box(valves,[.44,.086,.13],[0,.65,0],m.steel,.006);
   for(const x of [-.17,-.06,.06,.17]) {
@@ -304,6 +331,7 @@ export function createMachine() {
     hose(valves,[[x,.65,.066],[x,.63,.205],[x+.1,.51,.32],[x+.22,.46,.42]],m.steel);
   }
   const gauge=group(services,'vacuum-gauge',.86,.95,-.52);
+  hose(gauge,[[0,-.072,0],[.038,-.101,.01],[.062,-.128,.057],[.061,-.154,.113]],m.steel,.024);
   cyl(gauge,.031,.18,[0,0,0],m.steel);
   cyl(gauge,.059,.051,[0,.092,0],m.gray);
   box(gauge,[.082,.067,.052],[0,.132,0],m.dark,.006);
@@ -311,6 +339,13 @@ export function createMachine() {
   const handling=group(interior,'wafer-handling');
   const deck=group(handling,'handling-deck');
   box(deck,[1.97,.055,.48],[-.07,.802,.63],m.steel,.012);
+  const deckPedestal=new T.Group();deckPedestal.name='EFEM Pedestal';deck.add(deckPedestal);
+  for(const x of [-.99,.86])for(const z of [.47,.77]){
+    box(deckPedestal,[.067,.555,.070],[x,.509,z],m.gray,.007);
+    box(deckPedestal,[.139,.035,.138],[x,.24,z],m.steel,.006);
+    box(deckPedestal,[.15,.038,.137],[x,.779,z],m.gray,.005);
+  }
+  box(deckPedestal,[1.88,.060,.079],[-.065,.750,.41],m.gray,.006);
   for(const x of [-.99,.86]) {
     box(deck,[.056,.61,.44],[x,1.12,.62],m.gray,.008);
     box(deck,[.092,.12,.48],[x,.49,.64],m.steel);
@@ -322,6 +357,8 @@ export function createMachine() {
   const outlet=group(lock,'load-lock-outlet',0,0,-gateDistance);
   const shuttle=group(lock,'load-lock-lift');
   const setLoadLock=addLoadLockDetails(lockBody,inlet,outlet,shuttle,1.02,'hitachi');
+  box(lockBody,[.477,.071,.31],[0,.866,.054],m.steel,.009);
+  addTransferBridge(lock,1.02,-.242,-.647);
 
   const cabinet=group(shell,'rear-cabinet',1.91,0,-.64);
   const cabinetShell=group(cabinet,'cabinet-enclosure');
@@ -345,6 +382,10 @@ export function createMachine() {
     for(let j=0;j<6;j++) box(connectors,[.025,.043,.009],[-.20+j*.058,y+.135,.246],m.dark,.003);
     if(i%2) box(connectors,[.09,.16,.018],[.17,y+.121,.258],m.pcb,.002);
   }
+  for(const x of [-.26,.26])for(const z of [-.34,.34]){
+    box(rack,[.079,.211,.080],[x,.273,z],m.gray,.006);
+    box(rack,[.12,.026,.114],[x,.174,z],m.steel,.005);
+  }
   const cards=group(interior,'rack-card-cage',1.91,0,-.64);
   box(cards,[.48,.222,.035],[0,.55,.272],m.gray,.004);
   for(const [i,x] of [-.199,-.134,-.069,-.004,.061,.126,.191].entries()) {
@@ -354,6 +395,7 @@ export function createMachine() {
   }
   const fans=group(interior,'cabinet-fans',1.91,0,-.64);
   box(fans,[.035,1.71,.62],[.348,1.16,-.031],m.panel,.008);
+  for(const z of [-.333,.273])for(const y of [.44,1.89])box(fans,[.156,.048,.054],[.352,y,z],m.gray,.004);
   for(const [y,z] of [[1.885,-.16],[1.885,.105],[1.61,-.011],[1.355,-.011],[1.10,-.13],[.53,-.16],[.53,.105]]) {
     box(fans,[.021,.218,.218],[.376,y,z],m.gray,.007);
     cyl(fans,.094,.023,[.397,y,z],m.black,[0,0,Math.PI/2]);
@@ -369,11 +411,16 @@ export function createMachine() {
   box(sockets,[.021,.31,.177],[.375,1.058,.118],m.steel,.004);
   for(let i=0;i<16;i++) cyl(sockets,.013,.019,[.393,1.161-Math.floor(i/3)*.038,.074+(i%3)*.044],m.black,[0,0,Math.PI/2]);
   const umbilical=group(fixed,'utility-umbilical');
+  box(umbilical,[.050,.156,.262],[1.18,.315,-.922],m.gray,.008);
+  box(umbilical,[.068,.098,.236],[1.543,.212,-.94],m.gray,.008);
   for(let i=0;i<5;i++) {
     const z=-1.00+i*.041;
     hose(umbilical,[[1.19,.32,z],[1.31,.218,z],[1.43,.147,z-.02],[1.57,.21,z-.02]],i%2?m.gray:m.dark,.016);
   }
   const lines=group(interior,'service-lines');
+  box(lines,[.089,.067,.389],[-.103,.734,.507],m.dark,.005);
+  box(lines,[.102,.240,.104],[-.792,.343,.654],m.gray,.005);
+  box(lines,[.069,.102,.397],[.744,.682,-.28],m.steel,.005);
   for(let i=0;i<10;i++){
     const delta=i*.04;
     hose(lines,[[.74,.69,-.46+delta],[.87,.65,.03+delta],[.60,.66,.25+delta],[.37,.68,.36+delta],[-.10,.73,.32+delta]], [m.blue,m.dark,m.red,m.steel][i%4], .009+i%3*.002);
@@ -384,7 +431,7 @@ export function createMachine() {
   const robotBase=group(robot,'robot-base');
   const robotLinks=group(robot,'robot-links');
   const tool=group(robot,'end-effector');
-  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.40],'hitachi');
+  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829,'hitachi');
   const waferGroup=group(concept,'wafer');
   const outline=new T.Shape();
   for(let i=0;i<=100;i++){
@@ -395,15 +442,16 @@ export function createMachine() {
   }
   const disk=add(waferGroup,new T.ExtrudeGeometry(outline,{depth:.003,bevelEnabled:false}),m.cyan,[0,0,0],[-Math.PI/2,0,0]);
   disk.castShadow=false;
-  function setProgress(p:number,reveal=true){
+  function setProgress(p:number,reveal=true,demonstrating=true){
     const waferPosition=transferPose(p);
     waferGroup.position.copy(waferPosition);
-    setLoadLock(cgHandoff.localZ(waferPosition),p,reveal);
-    setArm(cgHandoff.atmosphericTarget(p));
+    waferGroup.visible=demonstrating;
+    setLoadLock(cgHandoff.localZ(waferPosition),p,reveal&&demonstrating);
+    setArm(demonstrating?cgHandoff.atmosphericTarget(p):new T.Vector3(-.40,1.02,.727));
     if(movingDoor){
       const open=T.MathUtils.smoothstep(p,0,.038)*(1-T.MathUtils.smoothstep(p,.976,1));
-      movingDoor.position.y=reveal?-.39*open:0;
-      movingDoor.position.z=reveal?-.15*open:0;
+      movingDoor.position.y=reveal&&demonstrating?-.39*open:0;
+      movingDoor.position.z=reveal&&demonstrating?-.15*open:0;
     }
   }
   setProgress(0);

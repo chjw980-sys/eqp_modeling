@@ -146,21 +146,25 @@ export function addLoadLockDetails(
 }
 
 export function addWaferArm(
-  base:T.Group,links:T.Group,blade:T.Group,origin:Point,style:'hitachi'|'semvision'|'verity',
+  base:T.Group,links:T.Group,blade:T.Group,origin:Point,deckHeight:number,style:'hitachi'|'semvision'|'verity',
 ){
   const shoulder=new T.Vector3(...origin);
   const lengths=style==='semvision'?[.52,.48]:[.56,.54];
   const elbowWidth=style==='hitachi'?.106:.086;
   const [x,y,z]=origin;
-  cylinder(base,.123,.081,[x,y-.255,z],dark);
-  cylinder(base,.071,.219,[x,y-.155,z]);
+  const flange=group(base,'Robot Mount Flange');
+  cylinder(flange,.127,.025,[x,deckHeight+.010,z],dark);
+  const neckTop=y-.026;
+  const neckBottom=deckHeight+.020;
+  cylinder(base,.077,neckTop-neckBottom,[x,(neckTop+neckBottom)/2,z]);
   cylinder(base,.091,.029,[x,y-.03,z],dark);
   cylinder(base,.078,.034,[x,y,z]);
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3;
     cylinder(base,.006,.010,[x+.063*Math.cos(a),y+.020,z+.063*Math.sin(a)],dark);
+    cylinder(flange,.009,.012,[x+.103*Math.cos(a),deckHeight+.026,z+.103*Math.sin(a)]);
   }
-  box(base,[.090,.100,.069],[x+.063,y-.164,z-.030],dark);
+  box(base,[.075,.043,.070],[x+.073,deckHeight+.044,z-.030],dark);
   const upper=group(links,'Upper Arm Link');
   const lower=group(links,'Forearm Link');
   box(upper,[elbowWidth,.038,lengths[0]],[0,0,lengths[0]/2],steel);
@@ -193,4 +197,33 @@ export function addWaferArm(
     lower.position.copy(elbow).y+=.036;lower.rotation.y=yaw(wristCenter.sub(elbow));
     blade.position.copy(wafer).y-=.002;blade.rotation.y=yaw(axis);
   };
+}
+
+export function addTransferBridge(parent:T.Group, transferHeight:number, startZ:number, endZ:number){
+  const bridge=group(parent,'Transfer Tunnel and Flanges');
+  const middle=(startZ+endZ)/2;
+  const length=Math.abs(startZ-endZ);
+  box(bridge,[.434,.032,length],[0,transferHeight-.061,middle],steel);
+  for(const x of [-.216,.216]){
+    box(bridge,[.033,.093,length],[x,transferHeight-.028,middle],steel);
+    box(bridge,[.044,.018,length],[x,transferHeight+.025,middle],seal);
+  }
+  for(const z of [startZ,endZ]){
+    const flange=group(bridge,'Tunnel Connection Flange');
+    flange.position.z=z;
+    addTransferFlange(flange,transferHeight);
+  }
+}
+
+export function addColumnCollar(parent:T.Group, radius:number, bore:number, height:number, y:number){
+  const profile=new T.Shape();
+  profile.absarc(0,0,radius,0,Math.PI*2,false);
+  const opening=new T.Path();
+  opening.absarc(0,0,bore,0,Math.PI*2,true);
+  profile.holes.push(opening);
+  const mesh=new T.Mesh(new T.ExtrudeGeometry(profile,{depth:height,bevelEnabled:false,curveSegments:28}),steel);
+  mesh.rotation.x=-Math.PI/2;
+  mesh.position.y=y-height/2;
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  parent.add(mesh);
 }

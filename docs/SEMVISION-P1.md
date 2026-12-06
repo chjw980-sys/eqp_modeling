@@ -63,3 +63,7 @@
 
 - Semiconductor Spares의 cX용 AA-3499 사진 1에서 원통형 플랜지 하우징, 축과 두 가이드를 확인했다. A-6517 사진 1–3에서 장치 양면, 구동 모터, 벨로즈, 장착판과 배선을 대조했다. 매물 제목의 Wafer Handling Arm은 여기서 내부 선형 구동부의 형상 참고에만 적용했다. 두 매물은 cX 부품이며 G6/G7에 같은 부품이 장착되는지 확인되지 않았다. [AA-3499](https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used) · [A-6517](https://semiconductorspares.com/products/amat-applied-materials-300mm-wafer-handling-arm-amat-semvision-cx-used-working)
 - 300 mm용 Slit Valve의 플랜지와 게이트 형상을 개념 챔버에 적용하고, 대기측 Arm과 선형 Shuttle을 분리했다. 한쪽 Gate가 닫힌 뒤 반대쪽을 여는 애니메이션으로 바꿨다. G6/G7의 실제 Stage와 Gate 위치, 밸브 수, 로봇 링크 규격과 제어 타이밍은 미확인이다. 판매사와 공급사 사진은 링크로 인용했다. [SMC Slit Valve](https://www.smcworld.com/webcatalog/en-sg/equipment-for-the-semiconductor-industries/slit-valve-transfer/) · [Milara 300 mm Robot](https://milarasmt.com/products/pr/equipe-single-arm-wafer-handling-robot/)
+
+## 내부 지지 및 연결 보강
+
+공개 SEM 도면의 Base Frame 601, Vacuum Chamber 602, Stage Support 614를 비교하여 EFEM 하부 기둥, 별도 챔버 지지대, Column Saddle, Detector 브래킷과 이송 플랜지를 보강했다. G3 랙 사진 34–38에서 보이는 수직 레일과 선반을 참고해 선반 고정대, 하부 받침과 팬 장착대를 추가했다. G6/G7 실물의 위치, 배관과 랙 내부 규격은 추정이다. 원본 자료는 링크로 인용했다. [SEM 지지 구조 도면](https://patents.google.com/patent/WO2023094088A1/en) · [SEMVision G3 랙 사진](https://www.bridgetronic.com/products/74346)
