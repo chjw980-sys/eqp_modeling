@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addEtuDriveHousing, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Part, EvidenceState } from './parts';
 
@@ -33,7 +33,8 @@ export const verityParts:Part[]=[
   entry('v-rack','verity','External Electronics Rack',M,'판매 구성표에 이름이 있는 보조 장치입니다. 독립 캐비닛 위치와 외형은 추정입니다.'),
   entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.'),
   entry('v-transfer','verity','Equipment Front End Module (EFEM)',M,'FOUP와 Load Lock 사이의 대기측 모듈입니다. 프레임, 측면 패널과 Fan Filter Unit의 실제 형상은 추정입니다.'),
-  entry('v-robot','v-transfer','EFEM Atmospheric Transfer Arm',I,'6i 구성의 EFEM 로봇을 시각화합니다. 회전 베이스와 링크의 실제 사양은 미확인입니다.'),
+  entry('v-etu','v-transfer','External Transfer Unit (ETU)',I,'FOUP와 Load Lock 사이를 담당하는 대기측 이송 유닛입니다. EFEM 로봇과 데크 아래 구동 하우징을 포함합니다.'),
+  entry('v-robot','v-etu','EFEM Atmospheric Transfer Arm',I,'세 설비에 적용하는 공통 링크·Wrist·Fork 형상의 기준입니다. 6i의 실제 장착 사양은 미확인입니다.'),
   entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.'),
   entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.'),
   entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.'),
@@ -41,7 +42,8 @@ export const verityParts:Part[]=[
   entry('v-lock-atm','v-lock','Atmosphere-side Gate',I,'EFEM 방향의 개념 격리 게이트입니다.'),
   entry('v-slit','v-lock','Vacuum-side Gate and Transfer Slot',I,'측정 챔버 방향의 개념 격리 게이트와 플랜지 통로입니다.'),
   entry('v-lock-support','v-lock','Load Lock Wafer Support',I,'두 이송 암 사이에서 웨이퍼를 받치는 지지점입니다.'),
-  entry('v-vacuum-arm','verity','Vacuum Transfer Arm',I,'Load Lock에서 계측 위치까지 연결하는 독립 이송 암입니다. 선형 구동 방식과 설치 위치는 추정입니다.'),
+  entry('v-itu','verity','Internal Transfer Unit (ITU)',I,'Load Lock에서 계측 챔버까지 담당하는 유닛입니다. 진공측 암과 선형 구동 가이드를 포함합니다.'),
+  entry('v-vacuum-arm','v-itu','Vacuum Transfer Arm',I,'ITU에서 웨이퍼를 받치는 낮은 Fork와 전진부입니다. 형상·좌표는 추정입니다.'),
   entry('v-metrology','verity','CD Metrology Module',M,'금속 하우징과 수직 컬럼을 모델링했습니다. 6i 내부 위치와 치수는 추정입니다.'),
   entry('v-housing','v-metrology','Measurement Housing',I,'가로형 하우징과 전면 플랜지를 배치했습니다. 베이스까지 이어지는 받침과 Column Saddle의 상세 치수는 추정입니다.'),
   entry('v-flange','v-housing','Flanged Access Port',I,'금속 하우징 전면의 원형 인터페이스를 개념으로 표현했습니다.'),
@@ -52,7 +54,7 @@ export const verityParts:Part[]=[
   entry('v-lines','v-services','Utilities and Vacuum Lines',I,'연결부와 굽은 배관을 모델링했습니다. 종단과 설치 경로는 추정입니다.'),
   entry('v-frame','v-services','Service Frame',I,'금속 하우징 주변 지주와 가로 보를 표현했습니다. Cable Carrier의 브래킷과 배선 종단은 6i 실물의 장착점이 확인되면 조정할 수 있습니다.'),
 ];
-export const verityInteriorRoots=['v-transfer','v-lock','v-vacuum-arm','v-metrology','v-services','v-rack-bay'];
+export const verityInteriorRoots=['v-transfer','v-lock','v-itu','v-metrology','v-services','v-rack-bay'];
 export const verityExteriorShellParts=[
   'v-shell','v-face','v-side','v-window','v-rear','v-tower','v-rack',
   ...ports.flatMap(({id})=>['v-door-'+id,'v-foup-'+id]),
@@ -62,7 +64,7 @@ export const verityHotspots:{id:string;anchor:Point}[]=[
   {id:'v-window',anchor:[1.13,1.65,.76]}, {id:'v-rack',anchor:[1.94,1.60,-.68]},
   {id:'v-transfer',anchor:[-.63,1.80,.93]},
 ];
-export const verityStages=['Load Port A','EFEM 이송','Load Lock','격리','진공측 이송','CD 측정','복귀'];
+export const verityStages=['Load Port A','ETU 이송','Load Lock','격리','ITU 이송','CD 측정','복귀'];
 const dock:Point=[ports[0].x,1.065,1.48];
 const slot:Point=[-.24,1.065,.09];
 const measurement:Point=[.16,1.065,-.51];
@@ -259,13 +261,16 @@ export function createVerity(){
     const x=.37+i*.056;
     hose(harness,[[x,.61,-.84],[x+.08,.56,-1],[x+.1,.30,-1.08],[x+.09,.225,-.8],[x-.05,.36,-.72]],.009,i%2?shadow:alloy);
   }
-  const robot=group(concept,'v-robot');
+  const etu=group(concept,'v-etu');
+  addEtuDriveHousing(etu,-.23,.53,.85);
+  const robot=group(etu,'v-robot');
   const arm=group(robot,'v-arm');
   const blade=group(robot,'v-blade');
-  const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],.85,'verity');
-  const vacuumArm=group(concept,'v-vacuum-arm',slot[0],0,slot[2]);
-  vacuumArm.rotation.y=verityHandoff.yaw;
-  const setVacuumArm=addVacuumTransferArm(vacuumArm,slot[1],verityHandoff.travel,'verity');
+  const setArm=addWaferArm(robot,arm,blade,[-.23,.994,.53],.85);
+  const itu=group(concept,'v-itu',slot[0],0,slot[2]);
+  itu.rotation.y=verityHandoff.yaw;
+  const vacuumArm=group(itu,'v-vacuum-arm');
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,itu,slot[1],verityHandoff.travel);
   const wafer=group(concept,'v-wafer');
   cyl(wafer,.15,.002,[0,0,0],silicon);
   function setProgress(value:number,reveal=true,demonstrating=true){

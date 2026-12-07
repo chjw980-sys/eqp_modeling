@@ -86,7 +86,7 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['sv-rack-umbilical'],offset:[.46,.06,-.36]},
     ],
     interiorRoots:semvisionInteriorRoots, exteriorShellParts:semvisionExteriorShellParts,
-    transferStages:['도킹 위치','EFEM 이송','Load Lock','격리','진공측 이송','리뷰 위치','복귀'], stageStarts:handoffStageStarts,
+    transferStages:['도킹 위치','ETU 이송','Load Lock','격리','ITU 이송','리뷰 위치','복귀'], stageStarts:handoffStageStarts,
   },
   {
     id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',

@@ -71,3 +71,7 @@
 ## EFEM과 독립 진공측 암
 
 대기측 EFEM 프레임과 암을 Load Lock에서 분리하고, 챔버 방향에 독립 Vacuum Transfer Arm을 모델링했다. 진공측 선형 가이드와 벨로즈는 cX 비교 부품의 개념을 사용한다. G6/G7의 정확한 구동 방식, 축 수와 설치 좌표는 미확인이다. [SEMVision cX 비교 부품](https://semiconductorspares.com/products/amat-applied-materials-load-lock-internal-transfer-unit-semvision-cx-300mm-used)
+
+## ETU·ITU 모델 구분
+
+SEMVision G3 Classic 공개 구성표에 200/300 mm ETU와 ITU가 각각 명시되어 있다. 이 명칭과 역할을 G6/G7 뷰어의 두 이송 조립체에 적용했다. 암 외형은 VeritySEM 6i 시각화 기준으로 통일했다. G6/G7의 동일 부품, 구동기 및 정확한 설치 위치는 미확인이다. [SEMVision G3 공개 구성표](https://www.bridgetronic.com/products/74346)

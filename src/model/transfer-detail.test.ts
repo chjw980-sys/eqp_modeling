@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Mesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createMachine, transferStatus } from './machine';
 import { createSemvision, semvisionTransferStatus } from './semvision';
@@ -10,9 +10,9 @@ it('shows the wafer parked at the dock, held by either arm and isolated in the l
   expect(handoff.pose(0).distanceTo(handoff.pose(.07))).toBe(0);
   expect(handoff.atmosphericTarget(0).distanceTo(handoff.pose(0))).toBeGreaterThan(.3);
   expect(handoff.status(.07).support).toBe('FOUP');
-  expect(handoff.status(.24).support).toBe('EFEM Arm');
+  expect(handoff.status(.24).support).toBe('ETU Arm');
   expect(handoff.status(.405)).toEqual({support:'Load Lock Wafer Support',atmosphere:0,vacuum:0});
-  expect(handoff.status(.46).support).toBe('Vacuum Transfer Arm');
+  expect(handoff.status(.46).support).toBe('ITU Arm');
   expect(handoff.status(.60).support).toBe('Chamber Stage');
   expect(handoff.status(.895).support).toBe('Load Lock Wafer Support');
   expect(handoff.status(.985).support).toBe('FOUP');
@@ -26,6 +26,30 @@ it.each([
   const {root}=create();
   expect(root.getObjectByName(efemId)?.getObjectByName('EFEM Frame')).toBeDefined();
   expect(root.getObjectByName(armId)?.getObjectByName('Vacuum Transfer Fork')).toBeDefined();
+});
+
+it('uses the Verity arm profile and gives each transfer unit a selectable group',()=>{
+  const configs=[
+    [createMachine,'etu','itu','wafer-transfer-robot','vacuum-transfer-arm'],
+    [createSemvision,'sv-etu','sv-itu','sv-robot','sv-vacuum-arm'],
+    [createVerity,'v-etu','v-itu','v-robot','v-vacuum-arm'],
+  ] as const;
+  const profile=configs.map(([create,etuId,ituId,armId,vacuumId])=>{
+    const {root}=create();
+    const etu=root.getObjectByName(etuId)!;
+    const itu=root.getObjectByName(ituId)!;
+    expect(etu.getObjectByName('ETU Drive Housing')).toBeDefined();
+    expect(itu.getObjectByName('Vacuum Drive and Guides')).toBeDefined();
+    expect(itu.getObjectByName(vacuumId)?.getObjectByName('Vacuum Transfer Fork')).toBeDefined();
+    const arm=etu.getObjectByName(armId)!;
+    const link=(name:string)=>{
+      const mesh=arm.getObjectByName(name)!.children.find(node=>node instanceof Mesh) as Mesh;
+      mesh.geometry.computeBoundingBox();
+      return mesh.geometry.boundingBox!.getSize(new Vector3()).toArray();
+    };
+    return [link('Upper Arm Link'),link('Forearm Link')];
+  });
+  expect(profile.slice(0,2)).toEqual([profile[2],profile[2]]);
 });
 
 describe.each([

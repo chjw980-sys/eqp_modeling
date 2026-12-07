@@ -41,3 +41,7 @@ CAE 세대 미표기 실물의 사진 3·5·10에서 하우징과 하부 지주,
 ## EFEM과 독립 진공측 암
 
 6i 판매 구성표는 EFEM 로봇 1대를 명시한다. Load Lock과 챔버 측 독립 암은 사용자 설명을 반영한 개념 모델이다. 이송은 두 암이 Load Lock 지지점에서 교대하도록 구성했다. 실제 밸브 수와 형상, 진공측 이송 방식 및 위치는 미확인이다. 두 이송 영역의 기능 구분을 확인할 때 공개 eBeam 검사 장치의 EFEM Robot Arm 11과 Main Chamber Robot Arm 12를 비교했다. [일반 비교 도면 US20250336696A1](https://patents.google.com/patent/US20250336696A1/en)
+
+## ETU·ITU 모델 구분
+
+VeritySEM 4i+ 공개 판매 구성에는 EFEM의 External Transfer Robot과 Load Lock의 Internal Transfer Robot이 각각 명시된다. 6i 뷰어에서는 이를 ETU·ITU라는 독립 선택 조립체로 나누고 각 암과 구동부를 연결했다. 6i와 4i+ 간 장착 부품의 일치는 확인되지 않았다. [VeritySEM 4i+ 공개 매물 구성](https://moov.co/marketplace/cdsem/amat-applied-materials/applied-materials-amat-veritysem-4i/bcc658deb06d47a4853a666877e56e29)

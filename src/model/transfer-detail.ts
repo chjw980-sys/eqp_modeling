@@ -38,7 +38,7 @@ const handoffTimes=[0,phases.pickup,.14,.24,phases.loadLock,phases.vacuumPickup,
   phases.returnFromStage,.78,phases.returnToLock,phases.returnPickup,.945,.960,phases.returnToDock,1];
 const smooth=T.MathUtils.smoothstep;
 export type TransferStatus={
-  support:'FOUP'|'EFEM Arm'|'Load Lock Wafer Support'|'Vacuum Transfer Arm'|'Chamber Stage';
+  support:'FOUP'|'ETU Arm'|'Load Lock Wafer Support'|'ITU Arm'|'Chamber Stage';
   atmosphere:number;
   vacuum:number;
 };
@@ -61,10 +61,10 @@ export function dockingDoorOpening(progress:number){
 
 function waferSupport(progress:number):TransferStatus['support']{
   if(progress<phases.pickup||progress>=phases.returnToDock)return 'FOUP';
-  if(progress<phases.loadLock||progress>=phases.returnPickup)return 'EFEM Arm';
+  if(progress<phases.loadLock||progress>=phases.returnPickup)return 'ETU Arm';
   if(progress<phases.vacuumPickup||progress>=phases.returnToLock)return 'Load Lock Wafer Support';
   if(progress>=phases.stage&&progress<phases.returnFromStage)return 'Chamber Stage';
-  return 'Vacuum Transfer Arm';
+  return 'ITU Arm';
 }
 
 export function createHandoffPath(dock:Point,center:Point,stage:Point){
@@ -202,10 +202,22 @@ export function addLoadLockDetails(
   };
 }
 
-export function addVacuumTransferArm(parent:T.Group,height:number,travel:number,style:'hitachi'|'semvision'|'verity'){
+export function addEtuDriveHousing(parent:T.Group,x:number,z:number,deckHeight:number){
+  const housing=group(parent,'ETU Drive Housing');
+  box(housing,[.25,.019,.213],[x,deckHeight-.045,z],steel);
+  box(housing,[.206,.109,.176],[x,deckHeight-.100,z],dark);
+  for(const dx of [-.086,.086]){
+    box(housing,[.043,.064,.164],[x+dx,deckHeight-.071,z],steel);
+    for(const dz of [-.069,.069])cylinder(housing,.007,.012,[x+dx,deckHeight-.058,z+dz],seal);
+  }
+  cylinder(housing,.025,.038,[x+.028,deckHeight-.105,z-.094],steel,true);
+  cylinder(housing,.017,.026,[x+.028,deckHeight-.105,z-.119],dark,true);
+}
+
+export function addVacuumTransferArm(parent:T.Group,itu:T.Group,height:number,travel:number){
   const railFront=-.29;
   const railBack=-travel-.12;
-  const drive=group(parent,'Vacuum Drive and Guides');
+  const drive=group(itu,'Vacuum Drive and Guides');
   for(const x of [-.11,.11]){
     cylinder(drive,.012,railFront-railBack,[x,height-.124,(railFront+railBack)/2],steel,true);
   }
@@ -214,8 +226,8 @@ export function addVacuumTransferArm(parent:T.Group,height:number,travel:number,
     for(const x of [-.112,.112])box(drive,[.056,.11,.085],[x,height-.205,z],dark);
   }
   cylinder(drive,.042,.104,[0,height-.126,railBack],steel,true);
-  const bellows=style==='semvision'?12:8;
-  for(let i=0;i<bellows;i++)cylinder(drive,.035,.004,[0,height-.126,railBack+.045+i*.007],dark,true);
+  for(let i=0;i<8;i++)cylinder(drive,.035,.004,[0,height-.126,railBack+.045+i*.007],dark,true);
+  box(drive,[.12,.089,.04],[0,height-.124,railBack-.063],steel);
   const carriage=group(parent,'Vacuum Arm Carriage');
   box(carriage,[.242,.043,.105],[0,height-.122,0],dark);
   box(carriage,[.077,.098,.066],[0,height-.073,0],steel);
@@ -237,11 +249,11 @@ export function addVacuumTransferArm(parent:T.Group,height:number,travel:number,
 }
 
 export function addWaferArm(
-  base:T.Group,links:T.Group,blade:T.Group,origin:Point,deckHeight:number,style:'hitachi'|'semvision'|'verity',
+  base:T.Group,links:T.Group,blade:T.Group,origin:Point,deckHeight:number,elbowSide:1|-1=1,
 ){
   const shoulder=new T.Vector3(...origin);
-  const lengths=style==='semvision'?[.52,.48]:[.56,.54];
-  const elbowWidth=style==='hitachi'?.106:.086;
+  const lengths=[.56,.54];
+  const elbowWidth=.086;
   const [x,y,z]=origin;
   const flange=group(base,'Robot Mount Flange');
   cylinder(flange,.127,.025,[x,deckHeight+.010,z],dark);
@@ -259,7 +271,7 @@ export function addWaferArm(
   const upper=group(links,'Upper Arm Link');
   const lower=group(links,'Forearm Link');
   box(upper,[elbowWidth,.038,lengths[0]],[0,0,lengths[0]/2],steel);
-  box(lower,[elbowWidth-.018,.034,lengths[1]],[0,0,lengths[1]/2],style==='semvision'?dark:steel);
+  box(lower,[elbowWidth-.018,.034,lengths[1]],[0,0,lengths[1]/2],steel);
   for(const [joint,radius] of [[upper,.059],[lower,.052]] as const){
     cylinder(joint,radius,.045,[0,0,0],steel);
     cylinder(joint,radius*.68,.012,[0,.027,0],dark);
@@ -281,9 +293,8 @@ export function addWaferArm(
     const along=(lengths[0]**2-lengths[1]**2+distance**2)/(2*Math.max(.001,distance));
     const perpendicular=Math.sqrt(Math.max(0,lengths[0]**2-along**2));
     const direction=reach.clone().normalize();
-    const turn=style==='semvision'?-1:1;
     const elbow=shoulder.clone().addScaledVector(direction,along)
-      .addScaledVector(new T.Vector3(-direction.z,0,direction.x),turn*perpendicular);
+      .addScaledVector(new T.Vector3(-direction.z,0,direction.x),elbowSide*perpendicular);
     upper.position.copy(shoulder);upper.rotation.y=yaw(elbow.clone().sub(shoulder));
     lower.position.copy(elbow).y+=.036;lower.rotation.y=yaw(wristCenter.sub(elbow));
     blade.position.copy(wafer).y-=.002;blade.rotation.y=yaw(axis);

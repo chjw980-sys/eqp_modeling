@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addEtuDriveHousing, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EvidenceState, Part } from './parts';
 
@@ -41,8 +41,10 @@ export const semvisionParts: Part[] = [
   part('sv-lock-inlet','sv-lock-gates','Atmosphere-side Gate',concept,'대기측 슬롯, 하강식 게이트와 구동부입니다.'),
   part('sv-lock-outlet','sv-lock-gates','Vacuum-side Gate',concept,'리뷰 챔버 쪽 슬롯, 씰과 하강식 게이트입니다.'),
   part('sv-lock-shuttle','sv-lock','Load Lock Wafer Support',concept,'대기측 암과 진공측 암 사이에서 300 mm 웨이퍼를 받치는 세 지지점입니다.'),
-  part('sv-robot','sv-efem','EFEM Atmospheric Transfer Arm',concept,'FOUP와 Load Lock 사이를 담당하는 대기측 암입니다. G6/G7의 공급사, 축과 도달 범위는 미확인입니다.'),
-  part('sv-vacuum-arm','sv-transfer','Vacuum Transfer Arm',concept,'Load Lock에서 리뷰 위치까지 이송하는 독립 암입니다. 선형 구동과 벨로즈 형상, 좌표는 추정입니다.'),
+  part('sv-etu','sv-efem','External Transfer Unit (ETU)',concept,'FOUP에서 Load Lock까지 웨이퍼를 옮기는 대기측 유닛입니다. 로봇 암과 데크 아래 구동 하우징을 포함합니다.'),
+  part('sv-robot','sv-etu','EFEM Atmospheric Transfer Arm',concept,'VeritySEM 6i 뷰어와 같은 링크·Wrist·Fork 형상을 적용했습니다. G6/G7의 실제 장착 사양은 미확인입니다.'),
+  part('sv-itu','sv-transfer','Internal Transfer Unit (ITU)',concept,'Load Lock에서 리뷰 챔버까지 연결하는 유닛입니다. 진공측 암과 선형 구동 가이드를 포함합니다.'),
+  part('sv-vacuum-arm','sv-itu','Vacuum Transfer Arm',concept,'ITU에서 웨이퍼를 받치는 낮은 Fork와 전진부입니다. 형상·좌표는 추정입니다.'),
   part('sv-blade','sv-robot','Fork End Effector',concept,'두 갈래 지지부와 웨이퍼 밑면 Support Pads입니다. 실제 파지 형식은 미확인입니다.'),
   part('sv-wafer','sv-transfer','300 mm Wafer',mixed,'G6로 약 300 mm 웨이퍼를 검사한 사용 사례가 있습니다. 현재 모델의 노치 방향, 두께와 이송 궤적은 추정입니다.'),
   part('sv-review',family,'Defect Review Module',mixed,'제조사가 발표한 전자빔 결함 리뷰 기능을 나타냅니다. 내부 조립 형태와 좌표는 개념입니다.'),
@@ -399,12 +401,15 @@ export function createSemvision() {
   const setLoadLock=addLoadLockDetails(lock,inlet,outlet,support,1.015,'semvision');
   box(lock,[.489,.132,.333],[0,.819,.057],alloy,.012);
   addTransferBridge(lock,1.015,-.243,-.487);
-  const robot=assembly(concept,'sv-robot');
+  const etu=assembly(concept,'sv-etu');
+  addEtuDriveHousing(etu,.06,.48,.776);
+  const robot=assembly(etu,'sv-robot');
   const blade=assembly(robot,'sv-blade');
-  const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],.776,'semvision');
-  const vacuumArm=assembly(concept,'sv-vacuum-arm',[-.23,0,.15]);
-  vacuumArm.rotation.y=svHandoff.yaw;
-  const setVacuumArm=addVacuumTransferArm(vacuumArm,1.015,svHandoff.travel,'semvision');
+  const setArm=addWaferArm(robot,robot,blade,[.06,.942,.48],.776,-1);
+  const itu=assembly(concept,'sv-itu',[-.23,0,.15]);
+  itu.rotation.y=svHandoff.yaw;
+  const vacuumArm=assembly(itu,'sv-vacuum-arm');
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,itu,1.015,svHandoff.travel);
   const wafer=assembly(concept,'sv-wafer');
   const waferOutline=new T.Shape();
   waferOutline.absarc(0,0,.15,.024,Math.PI*2-.024,false);

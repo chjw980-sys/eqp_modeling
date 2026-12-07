@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addEtuDriveHousing, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type XYZ = [number, number, number];
@@ -9,7 +9,7 @@ function finish(color: number, metalness = 0.05, roughness = 0.52) {
   const gray = Math.round((color >> 16) * .213 + ((color >> 8) & 255) * .715 + (color & 255) * .072);
   return new T.MeshStandardMaterial({ color: gray * 0x010101, metalness, roughness });
 }
-export const transferStages = ['도킹 위치', 'EFEM 이송', 'Load Lock', '격리', '진공측 이송', '측정 위치', '복귀'] as const;
+export const transferStages = ['도킹 위치', 'ETU 이송', 'Load Lock', '격리', 'ITU 이송', '측정 위치', '복귀'] as const;
 const cgHandoff=createHandoffPath([-.77,1.02,1.39],[-.35,1.02,.38],[.37,1.02,-.38]);
 export const transferPose=cgHandoff.pose;
 export const transferStatus=cgHandoff.status;
@@ -430,14 +430,17 @@ export function createMachine() {
     hose(lines,[[-.61,.54+delta*3,.01],[-.47,.53+delta*3,.25],[-.46,.42+delta,.52],[-.79,.34,.46+delta]],i%3===0?m.blue:m.dark,.01);
   }
 
-  const robot=group(concept,'wafer-transfer-robot');
+  const etu=group(concept,'etu');
+  addEtuDriveHousing(etu,-.10,.48,.829);
+  const robot=group(etu,'wafer-transfer-robot');
   const robotBase=group(robot,'robot-base');
   const robotLinks=group(robot,'robot-links');
   const tool=group(robot,'end-effector');
-  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829,'hitachi');
-  const vacuumArm=group(concept,'vacuum-transfer-arm',-.35,0,.38);
-  vacuumArm.rotation.y=cgHandoff.yaw;
-  const setVacuumArm=addVacuumTransferArm(vacuumArm,1.02,cgHandoff.travel,'hitachi');
+  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829);
+  const itu=group(concept,'itu',-.35,0,.38);
+  itu.rotation.y=cgHandoff.yaw;
+  const vacuumArm=group(itu,'vacuum-transfer-arm');
+  const setVacuumArm=addVacuumTransferArm(vacuumArm,itu,1.02,cgHandoff.travel);
   const waferGroup=group(concept,'wafer');
   const outline=new T.Shape();
   for(let i=0;i<=100;i++){
