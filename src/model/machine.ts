@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type XYZ = [number, number, number];
@@ -9,9 +9,10 @@ function finish(color: number, metalness = 0.05, roughness = 0.52) {
   const gray = Math.round((color >> 16) * .213 + ((color >> 8) & 255) * .715 + (color & 255) * .072);
   return new T.MeshStandardMaterial({ color: gray * 0x010101, metalness, roughness });
 }
-export const transferStages = ['도킹 위치', 'EFEM 이송', 'Load Lock', '진공측 이송', '측정 위치', '복귀'] as const;
+export const transferStages = ['도킹 위치', 'EFEM 이송', 'Load Lock', '격리', '진공측 이송', '측정 위치', '복귀'] as const;
 const cgHandoff=createHandoffPath([-.77,1.02,1.39],[-.35,1.02,.38],[.37,1.02,-.38]);
 export const transferPose=cgHandoff.pose;
+export const transferStatus=cgHandoff.status;
 
 export function createMachine() {
   const root = new T.Group();
@@ -455,7 +456,7 @@ export function createMachine() {
     setArm(demonstrating?cgHandoff.atmosphericTarget(p):new T.Vector3(-.40,1.02,.727));
     setVacuumArm(cgHandoff.vacuumTarget(demonstrating?p:0));
     if(movingDoor){
-      const open=T.MathUtils.smoothstep(p,0,.038)*(1-T.MathUtils.smoothstep(p,.976,1));
+      const open=dockingDoorOpening(p);
       movingDoor.position.y=reveal&&demonstrating?-.39*open:0;
       movingDoor.position.z=reveal&&demonstrating?-.15*open:0;
     }

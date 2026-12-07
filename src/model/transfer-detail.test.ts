@@ -1,9 +1,22 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { createMachine } from './machine';
-import { createSemvision } from './semvision';
-import { createVerity } from './verity';
-import { gateDistance, slotHalfHeight, slotHalfWidth } from './transfer-detail';
+import { createMachine, transferStatus } from './machine';
+import { createSemvision, semvisionTransferStatus } from './semvision';
+import { createVerity, verityTransferStatus } from './verity';
+import { createHandoffPath, gateDistance, slotHalfHeight, slotHalfWidth } from './transfer-detail';
+
+it('shows the wafer parked at the dock, held by either arm and isolated in the load lock',()=>{
+  const handoff=createHandoffPath([-.77,1.02,1.39],[-.35,1.02,.38],[.37,1.02,-.38]);
+  expect(handoff.pose(0).distanceTo(handoff.pose(.07))).toBe(0);
+  expect(handoff.atmosphericTarget(0).distanceTo(handoff.pose(0))).toBeGreaterThan(.3);
+  expect(handoff.status(.07).support).toBe('FOUP');
+  expect(handoff.status(.24).support).toBe('EFEM Arm');
+  expect(handoff.status(.405)).toEqual({support:'Load Lock Wafer Support',atmosphere:0,vacuum:0});
+  expect(handoff.status(.46).support).toBe('Vacuum Transfer Arm');
+  expect(handoff.status(.60).support).toBe('Chamber Stage');
+  expect(handoff.status(.895).support).toBe('Load Lock Wafer Support');
+  expect(handoff.status(.985).support).toBe('FOUP');
+});
 
 it.each([
   [createMachine,'efem','vacuum-transfer-arm'],
@@ -16,10 +29,10 @@ it.each([
 });
 
 describe.each([
-  ['CG6300',createMachine,'load-lock','wafer','end-effector'],
-  ['SEMVision',createSemvision,'sv-lock','sv-wafer','sv-blade'],
-  ['VeritySEM 6i',createVerity,'v-lock','v-wafer','v-blade'],
-] as const)('%s vacuum handoff',(_name,create,lockId,waferId,atmosphericForkId)=>{
+  ['CG6300',createMachine,transferStatus,'load-lock','wafer','end-effector'],
+  ['SEMVision',createSemvision,semvisionTransferStatus,'sv-lock','sv-wafer','sv-blade'],
+  ['VeritySEM 6i',createVerity,verityTransferStatus,'v-lock','v-wafer','v-blade'],
+] as const)('%s vacuum handoff',(_name,create,status,lockId,waferId,atmosphericForkId)=>{
   it('opens only the approach gate, seals both at handoff and opens the chamber gate on exit',()=>{
     const model=create();
     const lock=model.root.getObjectByName(lockId)!;
@@ -39,7 +52,7 @@ describe.each([
     const parked=fork.position.z;
     expect(horizDistance(center(wafer),center(atmosphericFork))).toBeCloseTo(0);
     expect(horizDistance(center(wafer),center(fork))).toBeGreaterThan(.3);
-    model.setProgress(.43,true);
+    model.setProgress(.443,true);
     expect(horizDistance(center(wafer),center(fork))).toBeCloseTo(0);
     expect(horizDistance(center(wafer),center(atmosphericFork))).toBeGreaterThan(.3);
     model.setProgress(.50,true);
@@ -54,6 +67,10 @@ describe.each([
     const transferHeight=wafer.position.y;
     for(let i=0;i<=300;i++){
       model.setProgress(i/300,true);
+      const gates=status(i/300);
+      expect(inlet.position.y).toBeCloseTo(-.121*gates.atmosphere);
+      expect(outlet.position.y).toBeCloseTo(-.121*gates.vacuum);
+      expect(gates.atmosphere*gates.vacuum).toBe(0);
       expect(inlet.position.y<-.04&&outlet.position.y<-.04).toBe(false);
       const {x,y,z}=lock.worldToLocal(wafer.getWorldPosition(new Vector3()));
       if(Math.abs(Math.abs(z)-gateDistance)>.15+.013)continue;

@@ -31,8 +31,42 @@ function cylinder(parent:T.Group,r:number,height:number,position:Point,material=
   return mesh;
 }
 
-export const handoffStageStarts=[0,.15,.35,.46,.54,.69] as const;
-const handoffTimes=[0,.14,.24,.35,.43,.46,.54,.69,.78,.87,.915,.945,.97,1];
+const phases={pickup:.08,loadLock:.35,isolation:.405,vacuumPickup:.443,stage:.54,returnFromStage:.69,
+  returnToLock:.87,returnPickup:.915,returnToDock:.979} as const;
+export const handoffStageStarts=[0,.15,phases.loadLock,phases.isolation,.46,phases.stage,phases.returnFromStage] as const;
+const handoffTimes=[0,phases.pickup,.14,.24,phases.loadLock,phases.vacuumPickup,.46,phases.stage,
+  phases.returnFromStage,.78,phases.returnToLock,phases.returnPickup,.945,.960,phases.returnToDock,1];
+const smooth=T.MathUtils.smoothstep;
+export type TransferStatus={
+  support:'FOUP'|'EFEM Arm'|'Load Lock Wafer Support'|'Vacuum Transfer Arm'|'Chamber Stage';
+  atmosphere:number;
+  vacuum:number;
+};
+
+function gateOpenings(waferZ:number,progress:number){
+  const near=(gateZ:number)=>1-smooth(Math.abs(waferZ-gateZ),.167,.203);
+  const atmosphereIn=smooth(progress,.29,.31)*(1-smooth(progress,.378,.398));
+  const atmosphereOut=smooth(progress,.897,.909)*(1-smooth(progress,.945,.964));
+  const vacuumIn=smooth(progress,.413,.423)*(1-smooth(progress,.455,.476));
+  const vacuumOut=smooth(progress,.831,.853)*(1-smooth(progress,.881,.893));
+  return {
+    atmosphere:Math.max(near(gateDistance),atmosphereIn,atmosphereOut),
+    vacuum:Math.max(near(-gateDistance),vacuumIn,vacuumOut),
+  };
+}
+
+export function dockingDoorOpening(progress:number){
+  return smooth(progress,.005,.038)*(1-smooth(progress,.994,1));
+}
+
+function waferSupport(progress:number):TransferStatus['support']{
+  if(progress<phases.pickup||progress>=phases.returnToDock)return 'FOUP';
+  if(progress<phases.loadLock||progress>=phases.returnPickup)return 'EFEM Arm';
+  if(progress<phases.vacuumPickup||progress>=phases.returnToLock)return 'Load Lock Wafer Support';
+  if(progress>=phases.stage&&progress<phases.returnFromStage)return 'Chamber Stage';
+  return 'Vacuum Transfer Arm';
+}
+
 export function createHandoffPath(dock:Point,center:Point,stage:Point){
   const lock=new T.Vector3(...center);
   const direction=lock.clone().sub(new T.Vector3(...stage)).setY(0).normalize();
@@ -41,9 +75,9 @@ export function createHandoffPath(dock:Point,center:Point,stage:Point){
   const rear=lock.clone().addScaledVector(direction,-gateDistance);
   const scan=new T.Vector3(...stage);
   const load=new T.Vector3(...dock);
-  const stops=[load,approach,front,lock,lock,rear,scan,scan,rear,lock,lock,front,approach,load];
+  const dockApproach=load.clone();dockApproach.z-=.57;
+  const stops=[load,load,approach,front,lock,lock,rear,scan,scan,rear,lock,lock,front,approach,load,load];
   const localZ=(position:T.Vector3)=>position.clone().sub(lock).dot(direction);
-  const smooth=(t:number,from:number,to:number)=>T.MathUtils.smoothstep(t,from,to);
   const parkZ=localZ(scan)*.70;
   function pose(progress:number){
     const t=T.MathUtils.clamp(progress,0,1);
@@ -54,20 +88,29 @@ export function createHandoffPath(dock:Point,center:Point,stage:Point){
   return {
     yaw:Math.atan2(direction.x,direction.z),
     localZ,pose,travel:-localZ(scan),
+    status(progress:number):TransferStatus {
+      return {support:waferSupport(progress),...gateOpenings(localZ(pose(progress)),progress)};
+    },
     atmosphericTarget(progress:number){
-      if(progress<.35||progress>.915)return pose(progress);
-      const parked=smooth(progress,.35,.40)*(1-smooth(progress,.895,.915));
+      if(progress<phases.pickup||progress>=phases.returnToDock){
+        const parked=1-smooth(progress,0,phases.pickup)+smooth(progress,phases.returnToDock,1);
+        const target=load.clone().lerp(dockApproach,parked);
+        target.y-=.018*parked;
+        return target;
+      }
+      if(progress<phases.loadLock||progress>phases.returnPickup)return pose(progress);
+      const parked=smooth(progress,phases.loadLock,.394)*(1-smooth(progress,.903,phases.returnPickup));
       const target=lock.clone().lerp(approach,parked);
       target.y-=.02*parked;
       return target;
     },
     vacuumTarget(progress:number){
-      if(progress<.405||progress>.888)return {z:parkZ,drop:.025};
-      if(progress<.43){
-        const reach=smooth(progress,.411,.43);
+      if(progress<.424||progress>.888)return {z:parkZ,drop:.025};
+      if(progress<phases.vacuumPickup){
+        const reach=smooth(progress,.424,phases.vacuumPickup);
         return {z:T.MathUtils.lerp(parkZ,0,reach),drop:.025*(1-reach)};
       }
-      if(progress<.54||progress>.69)return progress<=.87
+      if(progress<phases.stage||progress>phases.returnFromStage)return progress<=phases.returnToLock
         ?{z:localZ(pose(progress)),drop:0}
         :{z:T.MathUtils.lerp(0,parkZ,smooth(progress,.87,.888)),drop:.025*smooth(progress,.87,.876)};
       const retracted=smooth(progress,.54,.59)*(1-smooth(progress,.644,.69));
@@ -152,14 +195,10 @@ export function addLoadLockDetails(
     cylinder(support,.013,.008,[x,h-.006,z],ceramic);
   }
 
-  return function setTransfer(localZ:number,p:number,reveal:boolean){
-    const gateOpen=(z:number)=>1-T.MathUtils.smoothstep(Math.abs(localZ-z),.167,.203);
-    const handoffFromAtmosphere=(1-T.MathUtils.smoothstep(p,.378,.40))*T.MathUtils.smoothstep(p,.29,.31);
-    const handoffToAtmosphere=T.MathUtils.smoothstep(p,.895,.906)*(1-T.MathUtils.smoothstep(p,.945,.964));
-    const handoffFromVacuum=T.MathUtils.smoothstep(p,.403,.415)*(1-T.MathUtils.smoothstep(p,.455,.476));
-    const handoffToVacuum=T.MathUtils.smoothstep(p,.831,.853)*(1-T.MathUtils.smoothstep(p,.881,.893));
-    outer.position.y=reveal?-.121*Math.max(gateOpen(gateDistance),handoffFromAtmosphere,handoffToAtmosphere):0;
-    inner.position.y=reveal?-.121*Math.max(gateOpen(-gateDistance),handoffFromVacuum,handoffToVacuum):0;
+  return function setTransfer(waferZ:number,progress:number,reveal:boolean){
+    const {atmosphere,vacuum}=gateOpenings(waferZ,progress);
+    outer.position.y=reveal?-.121*atmosphere:0;
+    inner.position.y=reveal?-.121*vacuum:0;
   };
 }
 

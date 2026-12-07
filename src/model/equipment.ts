@@ -1,10 +1,10 @@
 import type { Group, Vector3 } from 'three';
 import type { ExplosionMove } from './explosion';
-import { createMachine, transferPose, transferStages } from './machine';
+import { createMachine, transferPose, transferStatus, transferStages } from './machine';
 import { parts, partById, type Part } from './parts';
-import { createSemvision, semvisionTransferPose, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
-import { createVerity, verityTransferPose, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages } from './verity';
-import { handoffStageStarts } from './transfer-detail';
+import { createSemvision, semvisionTransferPose, semvisionTransferStatus, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
+import { createVerity, verityTransferPose, verityTransferStatus, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages } from './verity';
+import { handoffStageStarts, type TransferStatus } from './transfer-detail';
 
 export type Equipment = {
   id: string;
@@ -21,6 +21,7 @@ export type Equipment = {
   };
   explosionMoves: readonly ExplosionMove[];
   transferPose: (progress: number) => Vector3;
+  transferStatus: (progress: number) => TransferStatus;
   waferPartId: string;
   interiorRoots: readonly string[];
   exteriorShellParts: readonly string[];
@@ -41,6 +42,7 @@ export const equipmentCatalog: Equipment[] = [
       {id:'rear-cabinet', anchor:[2.35,1.43,-.33]},
     ],
     transferPose,
+    transferStatus,
     waferPartId:'wafer',
     explosionMoves:[
       {ids:['enclosure','roof-beacon'],offset:[-.36,1.64,-.24],shellOnly:true},
@@ -67,6 +69,7 @@ export const equipmentCatalog: Equipment[] = [
     parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])),
     hotspots:semvisionHotspots, createModel:createSemvision, externalCabinetId:'sv-rack',
     transferPose:semvisionTransferPose,
+    transferStatus:semvisionTransferStatus,
     waferPartId:'sv-wafer',
     explosionMoves:[
       {ids:['sv-fascia','sv-signal'],offset:[-1.08,1.22,.73]},
@@ -83,13 +86,14 @@ export const equipmentCatalog: Equipment[] = [
       {ids:['sv-rack-umbilical'],offset:[.46,.06,-.36]},
     ],
     interiorRoots:semvisionInteriorRoots, exteriorShellParts:semvisionExteriorShellParts,
-    transferStages:['도킹 위치','EFEM 이송','Load Lock','진공측 이송','리뷰 위치','복귀'], stageStarts:handoffStageStarts,
+    transferStages:['도킹 위치','EFEM 이송','Load Lock','격리','진공측 이송','리뷰 위치','복귀'], stageStarts:handoffStageStarts,
   },
   {
     id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',
     parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])),
     hotspots:verityHotspots, createModel:createVerity,
     transferPose:verityTransferPose,
+    transferStatus:verityTransferStatus,
     waferPartId:'v-wafer',
     explosionMoves:[
       {ids:['v-face'],offset:[-1.58,1.22,.66]},

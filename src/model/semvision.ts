@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, gateDistance } from './transfer-detail.ts';
+import { addColumnCollar, addEfemEnclosure, addLoadLockDetails, addTransferBridge, addVacuumTransferArm, addWaferArm, createHandoffPath, dockingDoorOpening, gateDistance } from './transfer-detail.ts';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { EvidenceState, Part } from './parts';
 
@@ -73,6 +73,7 @@ export const semvisionHotspots: {id:string;anchor:Point}[]=[
 
 const svHandoff=createHandoffPath([-.44,1.015,1.235],[-.23,1.015,.15],[.27,1.015,-.45]);
 export const semvisionTransferPose=svHandoff.pose;
+export const semvisionTransferStatus=svHandoff.status;
 
 export function createSemvision() {
   const root=new T.Group();
@@ -419,7 +420,7 @@ export function createSemvision() {
     setLoadLock(svHandoff.localZ(waferPosition),p,reveal&&demonstrating);
     setVacuumArm(svHandoff.vacuumTarget(demonstrating?p:0));
     if(movingDoor){
-      const opened=T.MathUtils.smoothstep(p,0,.07)*(1-T.MathUtils.smoothstep(p,.945,1));
+      const opened=dockingDoorOpening(p);
       movingDoor.position.y=reveal&&demonstrating?-.43*opened:0;
     }
   }

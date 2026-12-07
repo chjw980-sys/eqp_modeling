@@ -62,12 +62,13 @@ export const verityHotspots:{id:string;anchor:Point}[]=[
   {id:'v-window',anchor:[1.13,1.65,.76]}, {id:'v-rack',anchor:[1.94,1.60,-.68]},
   {id:'v-transfer',anchor:[-.63,1.80,.93]},
 ];
-export const verityStages=['Load Port A','EFEM 이송','Load Lock','진공측 이송','CD 측정','복귀'];
+export const verityStages=['Load Port A','EFEM 이송','Load Lock','격리','진공측 이송','CD 측정','복귀'];
 const dock:Point=[ports[0].x,1.065,1.48];
 const slot:Point=[-.24,1.065,.09];
 const measurement:Point=[.16,1.065,-.51];
 const verityHandoff=createHandoffPath(dock,slot,measurement);
 export const verityTransferPose=verityHandoff.pose;
+export const verityTransferStatus=verityHandoff.status;
 
 export function createVerity(){
   const root=new T.Group();

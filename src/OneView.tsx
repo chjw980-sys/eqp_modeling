@@ -15,6 +15,7 @@ const modes: {id:Mode; label:string; icon:IconName}[] = [
 const cameras: [CameraView,string][] = [
   ['iso','사시'],['front','정면'],['side','측면'],['rear','후면'],['top','상단'],['transfer','이송 경로'],
 ];
+const gateLabel=(opening:number)=>opening<=.01?'닫힘':opening>=.99?'열림':'이동 중';
 
 export default function OneView() {
   const [equipment,setEquipment]=useState(equipmentCatalog[0]);
@@ -33,6 +34,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   const [section,setSection]=useState<number|null>(null);
   const [concept,setConcept]=useState(true);
   const [playing,setPlaying]=useState(false);
+  const [speed,setSpeed]=useState(1);
   const [progress,setProgress]=useState(0);
   const [motion,setMotion]=useState(false);
   const [spread,setSpread]=useState<number|null>(null);
@@ -62,10 +64,10 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     setProgress(clamped);
   },[]);
   const advance=useCallback((delta:number)=>{
-    const time=progressRef.current+delta;
+    const time=progressRef.current+delta*speed;
     seek(time);
     if(time>=1)setPlaying(false);
-  },[seek]);
+  },[seek,speed]);
 
   function isInterior(id:string){
     let part=partById.get(id);
@@ -120,6 +122,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
   }
   function seekStage(time:number){setPlaying(false);setMode('interior');setConcept(true);seek(time);}
   const stage=equipment.stageStarts.reduce((active,start,index)=>progress>=start?index:active,0);
+  const transferStatus=motion&&concept?equipment.transferStatus(progress):null;
   const showHotspots=available&&selected===root&&(mode==='exterior'||(spread??0)>0)&&camera==='iso'&&section===null&&!motion&&markers;
 
   useEffect(()=>{
@@ -247,9 +250,19 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
         </section>}
         {motion&&<section className="motion-panel" aria-label="웨이퍼 이송 개념 애니메이션">
           <div className="motion-caption"><strong>웨이퍼 이송</strong><span>Concept / Inferred</span></div>
-          <div className="transport"><button aria-label={playing?'일시정지':'재생'} title={playing?'일시정지':'재생'} onClick={playback} disabled={!available}><ViewerIcon name={playing?'pause':'play'} size={17}/></button><button aria-label="초기화" title="초기화" onClick={()=>seekStage(0)}><ViewerIcon name="reset" size={16}/></button></div>
+          <div className="transport"><button aria-label={playing?'일시정지':'재생'} title={playing?'일시정지':'재생'} onClick={playback} disabled={!available}><ViewerIcon name={playing?'pause':'play'} size={17}/></button><button aria-label="초기화" title="초기화" onClick={()=>seekStage(0)}><ViewerIcon name="reset" size={16}/></button>
+            <select aria-label="재생 속도" value={speed} onChange={(event)=>setSpeed(Number(event.target.value))}>
+              <option value={.5}>0.5×</option><option value={1}>1×</option>
+            </select>
+          </div>
           <div className="timeline"><input type="range" aria-label="웨이퍼 이송 진행률" min="0" max="1" step=".001" value={progress} onChange={(event)=>seekStage(Number(event.target.value))}/>
-            <div className="timeline-steps">{equipment.transferStages.map((name,index)=><button key={name} aria-pressed={stage===index} onClick={()=>seekStage(equipment.stageStarts[index])}>{name}</button>)}</div></div>
+            <div className="timeline-steps">{equipment.transferStages.map((name,index)=><button key={name} aria-pressed={stage===index} onClick={()=>seekStage(equipment.stageStarts[index])}>{name}</button>)}</div>
+            {transferStatus&&<dl className="transfer-state" aria-label="이송 상태">
+              <div className="wafer-support"><dt>웨이퍼 지지</dt><dd>{transferStatus.support}</dd></div>
+              <div><dt>Atmosphere Gate</dt><dd data-position={gateLabel(transferStatus.atmosphere)}>{gateLabel(transferStatus.atmosphere)}</dd></div>
+              <div><dt>Vacuum Gate</dt><dd data-position={gateLabel(transferStatus.vacuum)}>{gateLabel(transferStatus.vacuum)}</dd></div>
+            </dl>}
+          </div>
         </section>}
         <footer className="status-line"><span><ViewerIcon name="rotate" size={15}/>드래그 회전<span className="status-separator">·</span>휠 확대<span className="status-separator">·</span>오른쪽 드래그 이동</span>
           <span>공개자료 기반 모델<span className="status-separator">/</span>일부 형상·치수 추정</span></footer>
