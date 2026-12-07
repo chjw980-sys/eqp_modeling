@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { MachineViewport, type CameraView, type Mode } from './components/MachineViewport';
 import { EquipmentIcon, ViewerIcon, type IconName } from './components/ViewerIcon';
-import { equipmentCatalog } from './model/equipment';
+import type { Equipment } from './model/equipment';
 import type { Part } from './model/parts';
 import './oneview.css';
 import './review.css';
 
-type Equipment = (typeof equipmentCatalog)[number];
 const modes: {id:Mode; label:string; icon:IconName}[] = [
   {id:'exterior',label:'외관',icon:'cube'},
   {id:'interior',label:'내부',icon:'layers'},
@@ -17,12 +16,12 @@ const cameras: [CameraView,string][] = [
 ];
 const gateLabel=(opening:number)=>opening<=.01?'닫힘':opening>=.99?'열림':'이동 중';
 
-export default function OneView() {
-  const [equipment,setEquipment]=useState(equipmentCatalog[0]);
-  return <Workspace key={equipment.id} equipment={equipment} changeEquipment={setEquipment}/>;
+export default function OneView({catalog}:{catalog:Equipment[]}) {
+  const [equipment,setEquipment]=useState(catalog[0]);
+  return <Workspace key={equipment.id} catalog={catalog} equipment={equipment} changeEquipment={setEquipment}/>;
 }
 
-function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipment:(model:Equipment)=>void}) {
+function Workspace({catalog,equipment,changeEquipment}:{catalog:Equipment[];equipment:Equipment;changeEquipment:(model:Equipment)=>void}) {
   const {parts,partById,id:root}=equipment;
   const [selected,setSelected]=useState<string>(root);
   const [expanded,setExpanded]=useState(new Set<string>());
@@ -78,7 +77,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     return false;
   }
   const isShell=(id:string)=>equipment.exteriorShellParts.some((key)=>key===id);
-  const variantForPart=(id:string)=>root!=='cg6300'?null:
+  const variantForPart=(id:string)=>!equipment.hasPresentation?null:
     ['upper-fascia','foup-a','foup-b','foup-c'].includes(id)?'loaded':
     ['front-mesh','roof-beacon'].includes(id)?'installed':null;
   function select(id:string){
@@ -169,8 +168,8 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
     <div className="workspace" data-navigator={navigator}>
       <aside className="navigator" hidden={!navigator} aria-label="설비 및 부품 탐색">
         <div className="catalog">
-          <div className="side-heading"><h2>설비 라이브러리</h2><span className="counter">{equipmentCatalog.length}</span></div>
-          <nav className="catalog-list" aria-label="설비 선택">{equipmentCatalog.map((item)=><button key={item.id}
+          <div className="side-heading"><h2>설비 라이브러리</h2><span className="counter">{catalog.length}</span></div>
+          <nav className="catalog-list" aria-label="설비 선택">{catalog.map((item)=><button key={item.id}
             className="equipment-option" aria-pressed={item.id===root} onClick={()=>changeEquipment(item)}>
             <EquipmentIcon family={item.id}/><span className="equipment-name"><small>{item.manufacturer}</small><strong>{item.title}</strong></span>
             {item.id===root&&<ViewerIcon name="check" size={14}/>}
@@ -193,9 +192,9 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
         <header className="model-heading">
           <div><div className="manufacturer">{equipment.manufacturer}</div><div className="model-identity"><h1>{equipment.title}</h1><span className="equipment-category">{equipment.category}</span></div></div>
           <div className="model-actions">
-            <button className="motion-button explosion-button" aria-expanded={spread!==null} aria-controls="assembly-controls" disabled={!available}
-              onClick={()=>setSpread(spread===null?.82:null)}><ViewerIcon name="layers" size={17}/>분해 보기</button>
-            <button className="motion-button" aria-expanded={motion} onClick={toggleMotion}><ViewerIcon name="flow" size={17}/>웨이퍼 이송</button>
+            {!!equipment.explosionMoves.length&&<button className="motion-button explosion-button" aria-expanded={spread!==null} aria-controls="assembly-controls" disabled={!available}
+              onClick={()=>setSpread(spread===null?.82:null)}><ViewerIcon name="layers" size={17}/>분해 보기</button>}
+            {equipment.hasTransfer&&<button className="motion-button" aria-expanded={motion} onClick={toggleMotion}><ViewerIcon name="flow" size={17}/>웨이퍼 이송</button>}
           </div>
         </header>
         <div className="viewer-body" data-inspector={inspector}>
@@ -217,7 +216,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
               {selected!==root||motion?<button className="stage-chip" onClick={overview}><ViewerIcon name="reset" size={15}/>전체 모델</button>:
                 <button className="stage-chip marker-switch" aria-pressed={markers} onClick={()=>setMarkers(!markers)}><ViewerIcon name="marker" size={15}/>모듈 표시점</button>}
               {mode!=='exterior'&&(motion||!spread||selected!==root)&&<label className="stage-chip"><input type="checkbox" checked={concept} onChange={(event)=>{setConcept(event.target.checked);if(!event.target.checked)setPlaying(false);}}/>개념 구동부</label>}
-              {root==='cg6300'&&mode==='exterior'&&<div className="variant-switch" aria-label="CG6300 외관 구성">
+              {equipment.hasPresentation&&mode==='exterior'&&<div className="variant-switch" aria-label="CG6300 외관 구성">
                 <button aria-pressed={presentation==='installed'} onClick={()=>changePresentation('installed')}>판매 구성</button>
                 <button aria-pressed={presentation==='loaded'} onClick={()=>changePresentation('loaded')}>FOUP 탑재</button>
               </div>}
@@ -228,6 +227,9 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
             <div className="inspector-content"><h2>{activePart.label}</h2>
               <div className="evidence-state"><span>확인 수준</span><strong>{activePart.confidence}</strong></div>
               <p className="part-note">{activePart.note}</p>
+              {!!activePart.specs?.length&&<dl className="part-specs" aria-label="부품 사양">{activePart.specs.map(({label,value,source},index)=><div key={index}>
+                <dt>{label}</dt><dd>{value}{source&&<small>{source}</small>}</dd>
+              </div>)}</dl>}
               {activePart.parent&&<div className="parent-assembly"><span>상위 구조</span><button onClick={()=>activePart.parent===root?overview():inspect(activePart.parent!)}>{partById.get(activePart.parent)?.label}<ViewerIcon name="chevron" size={13}/></button></div>}
               {selected!==root&&<div className="inspect-tools"><h3>보기 도구</h3>
                 <div className="inspect-grid">
@@ -249,14 +251,14 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
           <span>{motion?'이송 모듈은 조립 위치에 표시':'분해 간격은 설명용'}</span>
         </section>}
         {motion&&<section className="motion-panel" aria-label="웨이퍼 이송 개념 애니메이션">
-          <div className="motion-caption"><strong>웨이퍼 이송</strong><span>Concept / Inferred</span></div>
+          <div className="motion-caption"><strong>웨이퍼 이송</strong><span>{equipment.hasReplacementGeometry?'사내 시각화':'Concept / Inferred'}</span></div>
           <div className="transport"><button aria-label={playing?'일시정지':'재생'} title={playing?'일시정지':'재생'} onClick={playback} disabled={!available}><ViewerIcon name={playing?'pause':'play'} size={17}/></button><button aria-label="초기화" title="초기화" onClick={()=>seekStage(0)}><ViewerIcon name="reset" size={16}/></button>
             <select aria-label="재생 속도" value={speed} onChange={(event)=>setSpeed(Number(event.target.value))}>
               <option value={.5}>0.5×</option><option value={1}>1×</option>
             </select>
           </div>
           <div className="timeline"><input type="range" aria-label="웨이퍼 이송 진행률" min="0" max="1" step=".001" value={progress} onChange={(event)=>seekStage(Number(event.target.value))}/>
-            <div className="timeline-steps">{equipment.transferStages.map((name,index)=><button key={name} aria-pressed={stage===index} onClick={()=>seekStage(equipment.stageStarts[index])}>{name}</button>)}</div>
+            <div className="timeline-steps">{equipment.transferStages.map((name,index)=><button key={index} aria-pressed={stage===index} onClick={()=>seekStage(equipment.stageStarts[index])}>{name}</button>)}</div>
             {transferStatus&&<dl className="transfer-state" aria-label="이송 상태">
               <div className="wafer-support"><dt>웨이퍼 지지</dt><dd>{transferStatus.support}</dd></div>
               <div><dt>Atmosphere Gate</dt><dd data-position={gateLabel(transferStatus.atmosphere)}>{gateLabel(transferStatus.atmosphere)}</dd></div>
@@ -265,7 +267,7 @@ function Workspace({equipment,changeEquipment}:{equipment:Equipment;changeEquipm
           </div>
         </section>}
         <footer className="status-line"><span><ViewerIcon name="rotate" size={15}/>드래그 회전<span className="status-separator">·</span>휠 확대<span className="status-separator">·</span>오른쪽 드래그 이동</span>
-          <span>공개자료 기반 모델<span className="status-separator">/</span>일부 형상·치수 추정</span></footer>
+          <span>{equipment.hasModelPack?'사내 설비 데이터 적용':<>공개자료 기반 모델<span className="status-separator">/</span>일부 형상·치수 추정</>}</span></footer>
       </section>
     </div>
   </main>;

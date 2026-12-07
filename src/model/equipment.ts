@@ -1,13 +1,14 @@
-import type { Group, Vector3 } from 'three';
+import type { Object3D, Vector3 } from 'three';
 import type { ExplosionMove } from './explosion';
-import { createMachine, transferPose, transferStatus, transferStages } from './machine';
-import { parts, partById, type Part } from './parts';
-import { createSemvision, semvisionTransferPose, semvisionTransferStatus, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision';
-import { createVerity, verityTransferPose, verityTransferStatus, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages } from './verity';
-import { handoffStageStarts, type TransferStatus } from './transfer-detail';
+import { createMachine, transferPose, transferStatus, transferStages } from './machine.ts';
+import { parts, partById, type Part } from './parts.ts';
+import { createSemvision, semvisionTransferPose, semvisionTransferStatus, semvisionParts, semvisionHotspots, semvisionInteriorRoots, semvisionExteriorShellParts } from './semvision.ts';
+import { createVerity, verityTransferPose, verityTransferStatus, verityParts, verityHotspots, verityInteriorRoots, verityExteriorShellParts, verityStages } from './verity.ts';
+import { handoffStageStarts, type TransferStatus } from './transfer-detail.ts';
+import type { ModelId } from './model-pack.ts';
 
 export type Equipment = {
-  id: string;
+  id: ModelId;
   title: string;
   manufacturer: string;
   category: string;
@@ -15,7 +16,7 @@ export type Equipment = {
   partById: Map<string, Part>;
   hotspots: readonly {id: string; anchor: readonly [number,number,number]}[];
   createModel: () => {
-    root:Group; shell:Group; fixed:Group; interior:Group; concept:Group;
+    root:Object3D; shell:Object3D; fixed:Object3D; interior:Object3D; concept:Object3D;
     setProgress: (progress:number, reveal?:boolean, demonstrating?:boolean)=>void;
     setPresentation?: (presentation:'installed'|'loaded')=>void;
   };
@@ -26,6 +27,11 @@ export type Equipment = {
   interiorRoots: readonly string[];
   exteriorShellParts: readonly string[];
   externalCabinetId?: string;
+  hasPresentation?: boolean;
+  hasTransfer: boolean;
+  hasModelPack?: boolean;
+  hasReplacementGeometry?: boolean;
+  transferDuration: number;
   transferStages: readonly string[];
   stageStarts: readonly number[];
 };
@@ -34,6 +40,7 @@ export const equipmentCatalog: Equipment[] = [
   {
     id: 'cg6300', manufacturer: 'Hitachi High-Tech', title: 'CG6300', category: 'CD-SEM',
     parts, partById, createModel: createMachine, externalCabinetId:'rear-cabinet',
+    hasPresentation:true,hasTransfer:true,transferDuration:10,
     hotspots: [
       {id:'load-port-assembly', anchor:[-.84,.89,1.62]},
       {id:'efem', anchor:[-.81,1.67,.91]},
@@ -68,6 +75,7 @@ export const equipmentCatalog: Equipment[] = [
     id:'semvision', manufacturer:'Applied Materials', title:'SEMVision G6 / G7', category:'Defect Review SEM',
     parts:semvisionParts, partById:new Map(semvisionParts.map(part=>[part.id,part])),
     hotspots:semvisionHotspots, createModel:createSemvision, externalCabinetId:'sv-rack',
+    hasTransfer:true,transferDuration:10,
     transferPose:semvisionTransferPose,
     transferStatus:semvisionTransferStatus,
     waferPartId:'sv-wafer',
@@ -92,6 +100,7 @@ export const equipmentCatalog: Equipment[] = [
     id:'verity', manufacturer:'Applied Materials', title:'VeritySEM 6i', category:'CD-SEM', externalCabinetId:'v-rack',
     parts:verityParts, partById:new Map(verityParts.map(part=>[part.id,part])),
     hotspots:verityHotspots, createModel:createVerity,
+    hasTransfer:true,transferDuration:10,
     transferPose:verityTransferPose,
     transferStatus:verityTransferStatus,
     waferPartId:'v-wafer',

@@ -1,5 +1,7 @@
 export type EvidenceState = 'Observed' | 'Concept / Inferred' | 'Mixed';
-export type Part = { id: string; parent: string | null; label: string; confidence: EvidenceState; note: string };
+import type { Spec } from './model-pack.ts';
+
+export type Part = { id: string; parent: string | null; label: string; confidence: EvidenceState; note: string; specs?: Spec[] };
 const root = 'cg6300';
 const entry = (id: string, parent: string | null, label: string, confidence: EvidenceState, note: string): Part =>
   ({ id, parent, label, confidence, note });

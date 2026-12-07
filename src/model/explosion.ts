@@ -1,4 +1,4 @@
-import { Vector3, type Group, type Object3D } from 'three';
+import { Vector3, type Object3D } from 'three';
 
 export type ExplosionMove = {
   ids: readonly string[];
@@ -7,7 +7,7 @@ export type ExplosionMove = {
   shellOnly?: boolean;
 };
 
-export function createExplosion({root,shell}:{root:Group;shell:Group}, moves:readonly ExplosionMove[]) {
+export function createExplosion({root,shell}:{root:Object3D;shell:Object3D}, moves:readonly ExplosionMove[]) {
   const nodesById=new Map<string,Object3D>();
   const shellNodes=new Set<Object3D>();
   shell.traverse(node=>shellNodes.add(node));

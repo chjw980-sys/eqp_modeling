@@ -76,8 +76,8 @@ export function MachineViewport(props: Props) {
     const machine = equipment.createModel();
     scene.add(machine.root);
     const explosion=createExplosion(machine,equipment.explosionMoves);
-    const stagePosition=equipment.stageStarts.at(-2)!;
-    const routePoints=Array.from({length:65},(_,i)=>equipment.transferPose(stagePosition*i/64).add(new T.Vector3(0,.027,0)));
+    const stagePosition=equipment.stageStarts.at(-2)??0;
+    const routePoints=equipment.hasTransfer?Array.from({length:65},(_,i)=>equipment.transferPose(stagePosition*i/64).add(new T.Vector3(0,.027,0))):[];
     const route=new T.Line(
       new T.BufferGeometry().setFromPoints(routePoints),
       new T.LineDashedMaterial({color:0xffdc89,dashSize:.070,gapSize:.037,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false}),
@@ -278,7 +278,7 @@ export function MachineViewport(props: Props) {
       if(state.focus!==prevFocus||(spreadChanged&&zoomedPart===state.selected)){
         zoomedPart=state.selected;focusPart(state.selected);
       }
-      if(state.playing&&prevTime)state.advance(Math.min(50,time-prevTime)/10000);
+      if(state.playing&&prevTime)state.advance(Math.min(50,time-prevTime)/(equipment.transferDuration*1000));
       prevTime=time;prevMode=state.mode;prevSelected=state.selected;prevProgress=state.progress;prevConcept=state.concept;
       prevIsolated=state.isolated;prevFocus=state.focus;prevTransfer=transferActive;prevDemonstrating=demonstrating;
       controls.update();

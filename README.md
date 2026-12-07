@@ -38,6 +38,10 @@ npm run package:offline
 
 `release/Equipment-3D-OneView.html`은 세 설비, 코드와 스타일이 포함된 단일 파일입니다. 같은 폴더에 구성별 정적 GLB, 실행 안내, 검증 기록, 라이선스, 무결성 해시가 생성됩니다. `dist/`는 로컬 정적 HTTP로 제공할 수 있습니다. [오프라인 실행 안내](docs/OFFLINE-README.md)
 
+## 사내 사양과 모델 적용
+
+CG6300, SEMVision G6/G7, VeritySEM 6i는 같은 뷰어를 사용합니다. 사내에서 각 설비의 사양을 JSON으로 추가하고, 필요하면 같은 부품 ID를 사용하는 GLB와 이송 애니메이션을 교체할 수 있습니다. 기본 빌드는 기존 공개 모델을 사용합니다. [사내 빌드와 OpenCode 작업 안내](docs/INTERNAL-MODEL-PACK.md)
+
 ## 보안·라이선스 경계
 
 - 사내 사진, 도면, 치수, 매뉴얼, 실제 구성 데이터는 이 공개 저장소에 넣지 않습니다.
