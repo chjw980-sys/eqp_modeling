@@ -28,7 +28,7 @@ it.each([
   expect(root.getObjectByName(armId)?.getObjectByName('Vacuum Transfer Fork')).toBeDefined();
 });
 
-it('uses the Verity arm profile and gives each transfer unit a selectable group',()=>{
+it('gives each transfer unit a selectable group and uses the pictured CG6300i arm profile',()=>{
   const configs=[
     [createMachine,'etu','itu','wafer-transfer-robot','vacuum-transfer-arm'],
     [createSemvision,'sv-etu','sv-itu','sv-robot','sv-vacuum-arm'],
@@ -47,9 +47,12 @@ it('uses the Verity arm profile and gives each transfer unit a selectable group'
       mesh.geometry.computeBoundingBox();
       return mesh.geometry.boundingBox!.getSize(new Vector3()).toArray();
     };
-    return [link('Upper Arm Link'),link('Forearm Link')];
+    return {mount:arm.getObjectByName('CG6300i Cylindrical Drive'),links:[link('Upper Arm Link'),link('Forearm Link')]};
   });
-  expect(profile.slice(0,2)).toEqual([profile[2],profile[2]]);
+  expect(profile[0].mount).toBeDefined();
+  expect(profile[0].links[0][0]).toBeGreaterThan(.125);
+  expect(profile[0].links[1][0]).toBeGreaterThan(.100);
+  expect(profile[1].links).toEqual(profile[2].links);
 });
 
 describe.each([

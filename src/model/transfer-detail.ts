@@ -250,31 +250,46 @@ export function addVacuumTransferArm(parent:T.Group,itu:T.Group,height:number,tr
 
 export function addWaferArm(
   base:T.Group,links:T.Group,blade:T.Group,origin:Point,deckHeight:number,elbowSide:1|-1=1,
+  profile:'standard'|'cg6300i'='standard',
 ){
   const shoulder=new T.Vector3(...origin);
   const lengths=[.56,.54];
-  const elbowWidth=.086;
   const [x,y,z]=origin;
   const flange=group(base,'Robot Mount Flange');
-  cylinder(flange,.127,.025,[x,deckHeight+.010,z],dark);
-  const neckTop=y-.026;
-  const neckBottom=deckHeight+.020;
-  cylinder(base,.077,neckTop-neckBottom,[x,(neckTop+neckBottom)/2,z]);
-  cylinder(base,.091,.029,[x,y-.03,z],dark);
-  cylinder(base,.078,.034,[x,y,z]);
-  for(let i=0;i<6;i++){
-    const a=i*Math.PI/3;
-    cylinder(base,.006,.010,[x+.063*Math.cos(a),y+.020,z+.063*Math.sin(a)],dark);
-    cylinder(flange,.009,.012,[x+.103*Math.cos(a),deckHeight+.026,z+.103*Math.sin(a)]);
-  }
-  box(base,[.075,.043,.070],[x+.073,deckHeight+.044,z-.030],dark);
   const upper=group(links,'Upper Arm Link');
   const lower=group(links,'Forearm Link');
-  box(upper,[elbowWidth,.038,lengths[0]],[0,0,lengths[0]/2],steel);
-  box(lower,[elbowWidth-.018,.034,lengths[1]],[0,0,lengths[1]/2],steel);
-  for(const [joint,radius] of [[upper,.059],[lower,.052]] as const){
-    cylinder(joint,radius,.045,[0,0,0],steel);
-    cylinder(joint,radius*.68,.012,[0,.027,0],dark);
+  if(profile==='cg6300i'){
+    // HT044, pp. 109–110 show the folded arm with transport covers over the end tooling.
+    const drive=group(base,'CG6300i Cylindrical Drive');
+    box(flange,[.347,.025,.309],[x,deckHeight+.0125,z],dark);
+    cylinder(drive,.144,y-deckHeight-.061,[x,(deckHeight+y-.011)/2,z],dark);
+    cylinder(drive,.150,.028,[x,y-.018,z]);
+    cylinder(drive,.092,.034,[x,y-.008,z]);
+    for(let i=0;i<6;i++){
+      const angle=i*Math.PI/3;
+      cylinder(drive,.006,.004,[x+.125*Math.cos(angle),y-.003,z+.125*Math.sin(angle)],dark);
+    }
+    addCg6300iLink(upper,lengths[0],.151,.044,.085);
+    addCg6300iLink(lower,lengths[1],.115,.036,.071);
+  }else{
+    cylinder(flange,.127,.025,[x,deckHeight+.010,z],dark);
+    const neckTop=y-.026;
+    const neckBottom=deckHeight+.020;
+    cylinder(base,.077,neckTop-neckBottom,[x,(neckTop+neckBottom)/2,z]);
+    cylinder(base,.091,.029,[x,y-.03,z],dark);
+    cylinder(base,.078,.034,[x,y,z]);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      cylinder(base,.006,.010,[x+.063*Math.cos(a),y+.020,z+.063*Math.sin(a)],dark);
+      cylinder(flange,.009,.012,[x+.103*Math.cos(a),deckHeight+.026,z+.103*Math.sin(a)]);
+    }
+    box(base,[.075,.043,.070],[x+.073,deckHeight+.044,z-.030],dark);
+    box(upper,[.086,.038,lengths[0]],[0,0,lengths[0]/2],steel);
+    box(lower,[.068,.034,lengths[1]],[0,0,lengths[1]/2],steel);
+    for(const [joint,radius] of [[upper,.059],[lower,.052]] as const){
+      cylinder(joint,radius,.045,[0,0,0],steel);
+      cylinder(joint,radius*.68,.012,[0,.027,0],dark);
+    }
   }
   const wrist=group(blade,'Robot Wrist');
   cylinder(wrist,.037,.023,[0,-.023,-.184],dark);
@@ -296,9 +311,31 @@ export function addWaferArm(
     const elbow=shoulder.clone().addScaledVector(direction,along)
       .addScaledVector(new T.Vector3(-direction.z,0,direction.x),elbowSide*perpendicular);
     upper.position.copy(shoulder);upper.rotation.y=yaw(elbow.clone().sub(shoulder));
-    lower.position.copy(elbow).y+=.036;lower.rotation.y=yaw(wristCenter.sub(elbow));
+    lower.position.copy(elbow).y+=profile==='cg6300i'?.052:.036;
+    lower.rotation.y=yaw(wristCenter.sub(elbow));
     blade.position.copy(wafer).y-=.002;blade.rotation.y=yaw(axis);
   };
+}
+
+function addCg6300iLink(parent:T.Group,length:number,width:number,depth:number,jointRadius:number){
+  const half=width/2;
+  const outline=new T.Shape();
+  outline.moveTo(-half,-.018);
+  outline.lineTo(-half,length-.032);
+  outline.lineTo(-half+.025,length+.012);
+  outline.lineTo(half-.025,length+.012);
+  outline.lineTo(half,length-.032);
+  outline.lineTo(half,-.018);
+  outline.closePath();
+  const cover=new T.Mesh(new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false}),steel);
+  cover.rotation.x=Math.PI/2;
+  cover.position.y=depth/2;
+  cover.castShadow=true;cover.receiveShadow=true;
+  parent.add(cover);
+  cylinder(parent,jointRadius,depth+.012,[0,-.006,0]);
+  for(const z of [.058,length-.064]){
+    for(const x of [-half+.021,half-.021])cylinder(parent,.004,.003,[x,depth/2+.001,z],dark);
+  }
 }
 
 export function addTransferBridge(parent:T.Group, transferHeight:number, startZ:number, endZ:number){

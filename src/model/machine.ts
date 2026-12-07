@@ -436,7 +436,7 @@ export function createMachine() {
   const robotBase=group(robot,'robot-base');
   const robotLinks=group(robot,'robot-links');
   const tool=group(robot,'end-effector');
-  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829);
+  const setArm=addWaferArm(robotBase,robotLinks,tool,[-.10,.943,.48],.829,1,'cg6300i');
   const itu=group(concept,'itu',-.35,0,.38);
   itu.rotation.y=cgHandoff.yaw;
   const vacuumArm=group(itu,'vacuum-transfer-arm');

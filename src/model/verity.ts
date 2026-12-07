@@ -34,7 +34,7 @@ export const verityParts:Part[]=[
   entry('v-rack-bay','v-rack','Electronics Rack Bay',I,'전장 모듈과 장착 레일의 설명용 형상입니다. 실제 전장 모듈 구성은 미확인입니다.'),
   entry('v-transfer','verity','Equipment Front End Module (EFEM)',M,'FOUP와 Load Lock 사이의 대기측 모듈입니다. 프레임, 측면 패널과 Fan Filter Unit의 실제 형상은 추정입니다.'),
   entry('v-etu','v-transfer','External Transfer Unit (ETU)',I,'FOUP와 Load Lock 사이를 담당하는 대기측 이송 유닛입니다. EFEM 로봇과 데크 아래 구동 하우징을 포함합니다.'),
-  entry('v-robot','v-etu','EFEM Atmospheric Transfer Arm',I,'세 설비에 적용하는 공통 링크·Wrist·Fork 형상의 기준입니다. 6i의 실제 장착 사양은 미확인입니다.'),
+  entry('v-robot','v-etu','EFEM Atmospheric Transfer Arm',I,'공개 6i 구성표에 EFEM Robot 1대가 명시됩니다. 링크·Wrist·Fork 외형과 장착 사양은 추정입니다.'),
   entry('v-arm','v-robot','Articulated Transfer Arm',I,'두 고정 길이 링크와 회전 관절을 구현했습니다. 길이, 축 구성과 베이스 위치는 추정입니다.'),
   entry('v-blade','v-robot','Wafer Fork and Wrist',I,'낮은 Wrist, 얇은 두 갈래 Fork와 웨이퍼 밑면 지지 패드를 표현했습니다. 실제 파지방식은 미확인입니다.'),
   entry('v-wafer','v-transfer','300 mm Wafer',M,'판매 구성표의 300 mm를 적용했습니다. 두께와 경로는 개념입니다.'),

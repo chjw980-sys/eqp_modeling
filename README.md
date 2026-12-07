@@ -9,7 +9,7 @@ Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, �
 - 영어 부품명, 3D 선택과 계층 검색, 외관·내부·와이어프레임
 - 본체 외부에 분리한 Electrical Cabinet과 독립 Load Lock Assembly. Load Lock과 이송 경로는 개념 구성입니다.
 - 설비별 웨이퍼 이송의 재생, 일시정지, 단계 이동과 복귀
-- 세 설비에 VeritySEM 6i 뷰어 기준의 암 형상을 적용했습니다. ETU는 EFEM 안의 대기측 로봇과 구동부, ITU는 챔버 쪽 Vacuum Transfer Arm과 구동부입니다. 웨이퍼는 Load Lock에서 인계됩니다.
+- CG6300의 ETU 베이스와 링크는 CG6300i 실물 사진을 참고했습니다. SEMVision과 VeritySEM 6i의 암 형상은 개념 모델입니다. 대기측 ETU와 챔버 쪽 ITU는 Load Lock에서 웨이퍼를 인계합니다.
 - 이송 중에는 현재 웨이퍼 지지부와 양쪽 게이트 상태를 볼 수 있습니다. 격리 단계로 바로 이동하거나 0.5배속으로 살펴볼 수 있습니다.
 - 세 설비의 조립·분해 슬라이더, 분해 위치를 따라가는 모듈 표시점과 개념 웨이퍼 이송 경로
 - 단일 HTML 오프라인 뷰어와 정적 GLB 내보내기
