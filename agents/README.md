@@ -2,6 +2,8 @@
 
 **에이전트는 목표와 작업 범위를 받아 자료를 읽고, 필요한 도구를 사용해 결과를 만들고, 확인한 내용을 보고하는 AI 작업 담당자입니다.** OneView 개발에서는 주 에이전트가 목표와 검증 기준을 정하고, 세 보조 에이전트에게 설비 모델과 뷰어 작업을 맡겼습니다.
 
+**다운로드 후 시작하려면** [OneView 재현 가이드](REPRODUCE.md)를 먼저 엽니다. 기준 커밋의 뷰어와 GLB를 빌드·비교하거나, 역할별 요청 예시와 검증 기준을 이용해 개선 작업을 다시 수행할 수 있습니다.
+
 발표에서는 **“SEMVision 모델에서 본체 안에 있던 전장 랙을 밖으로 옮겨줘”**라는 요청부터 보여 줄 수 있습니다. 모델링 에이전트가 공개 자료를 조사해 랙을 독립 부품으로 구현했고, 뷰어에서 그 부품을 선택하고 내부를 열 수 있게 연결했습니다. [요청부터 검증까지 실제 사례](WORKFLOW.md#실제-사례-전장-랙-분리)
 
 **비전 역할**을 설명할 때는 CG6300i 사진집 PDF 109–110쪽을 보여 줄 수 있습니다. PDF 페이지를 이미지로 열어 두 촬영 각도를 대조하고, 어떤 모양을 3D에 반영할지 근거를 남긴 사례입니다. 이 시각 분석은 CG6300 조사·모델링 과정에서 수행됐으며, 별도 Vision 보조 에이전트의 실행 기록은 확인되지 않았습니다. [PDF 분석 발표 예시](WORKFLOW.md#실제-사례-pdf-사진으로-wafer-arm-읽기)
@@ -27,6 +29,15 @@
 
 ## 가져다 쓰기
 
-`agents/opencode/`의 세 `.md` 파일을 대상 프로젝트의 `.opencode/agents/`에 복사합니다. OpenCode에서 프로젝트를 다시 열고 에이전트가 목록에 보이는지 확인합니다. 파일을 직접 읽을 수 있는 다른 개발 도구에서는 Markdown 본문을 역할 지시로 붙여넣을 수 있습니다. 예제의 실제 파일 수정 범위는 도구 권한과 사용자 승인 범위를 따릅니다.
+GitHub에서 소스 ZIP으로 받았다면 압축을 풀고 `package.json`이 있는 폴더에서 시작합니다. 문서를 포함한 이 버전을 그대로 빌드하려면 `npm ci`부터 실행합니다. 과거 버전과 작업 파일을 대조하려면 [재현 가이드의 Git 명령](REPRODUCE.md)을 사용합니다.
+
+역할 네 개를 한 번에 등록하려면 최신 소스의 프로젝트 루트에서 PowerShell로 실행합니다.
+
+```powershell
+New-Item -ItemType Directory -Force -Path .opencode/agents | Out-Null
+Copy-Item -Path ./agents/opencode/*.md -Destination ./.opencode/agents/
+```
+
+OpenCode에서 프로젝트를 열고 `@cg6300-detail`, `@semvision-modeling`, `@oneview-workspace-ui`, `@oneview-pdf-vision`을 입력해 목록에 보이는지 확인합니다. 마지막 파일은 [PDF 시각 분석 역할](opencode/oneview-pdf-vision.md)입니다. 다른 개발 도구에서는 Markdown 본문을 역할 지시로 붙여넣을 수 있습니다.
 
 주 에이전트의 시작 프롬프트와 발표용 문장은 [운영과 발표 예시](WORKFLOW.md)에 있습니다.
