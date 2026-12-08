@@ -2,6 +2,8 @@
 
 Hitachi CG6300, Applied Materials SEMVision G6/G7 및 VeritySEM 6i의 외관, 내부 모듈, 개념 이송을 보는 데스크톱 오프라인 뷰어입니다. 공개 사진으로 확인한 형상과 추정 구동부의 근거를 각 부품에서 확인할 수 있습니다.
 
+3D 모델링에 참여한 Codex 에이전트의 역할, 결과와 재사용용 정의는 [OneView 에이전트 사례](agents/README.md)에서 볼 수 있습니다.
+
 ## 현재 구현
 
 - 전면 Load Port 3열, Enclosure, Service Panel, Operator Console, 내부 Process Bay와 SEM Column
